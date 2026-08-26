@@ -21,6 +21,11 @@ node scripts/seo-patch.mjs --check
 node scripts/build-guide.mjs --check
 node scripts/analytics-cleanup.mjs --check
 
+# The HTML gates read markup; this one opens the built pages in a phone-sized browser
+# and checks the menu drawer actually fits the screen. Markup alone cannot see it: the
+# fault was a height rule that measures fine everywhere except on a real phone.
+node scripts/check-menu-fit.mjs --check
+
 git fetch origin gh-pages
 git worktree add --detach "$WT" origin/gh-pages
 

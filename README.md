@@ -205,6 +205,54 @@ WhatsApp mark in WhatsApp's own colours. If the client ever recolours the
 bubble, the render gate fails rather than shipping two greens; the fix then is
 to move both together.
 
+## The mobile menu, and why it looked fine when it was not
+
+The open menu has to show everything at once on a phone: seven nav links, the
+Contact button, the WhatsApp line and the four icons. It did not, and every
+measurement said it did.
+
+The drawer sized itself with `height:100svh;min-height:100vh`. The two cancel
+out and the taller one wins. On iOS `100vh` is the height with Safari's bars
+*hidden*, so the drawer laid itself out about 114px taller than the screen it
+was on, pushing the icons under the toolbar. In a desktop browser at exactly
+the same pixel size the two values are identical, so the bug was invisible to
+every check that had been run against it. It now sizes with `100dvh`, after a
+plain `100vh` for anything that does not know `dvh`.
+
+The page's own attempt at a fix, `@media (max-width:767px) and
+(max-height:760px)`, could never fire. Media queries are answered with the
+large viewport height, so an iPhone 14 reports 844 and keeps the roomy layout
+while actually having about 724px. Sizes therefore come off `svh` — the least
+room a visitor ever has — through `clamp()`, with 44px floors on everything you
+tap, which is Apple's minimum target.
+
+Two traps sat underneath it, both of which make a broken drawer *measure* as a
+fitting one:
+
+- The contact block is a flex item, and a flex item shrinks before it scrolls.
+  Squeezed, it kept its contents at full size and they rode up over the last
+  nav links — while the panel itself got shorter, so `scrollHeight` still
+  matched `clientHeight` and the drawer reported that everything fit. It is
+  now `flex-shrink:0`, so a genuine shortage of room scrolls, which is at
+  least honest.
+- The old WordPress menu CSS is still on the page and its phone block says
+  `.contact-button{margin-top:-100px! important}`. It is a landmine rather
+  than a live fault: the panel above it has `margin-top:auto`, so while there
+  is free space the pull is absorbed and nothing moves. It bites only once the
+  room runs out — and a pulled-up button makes the panel measure shorter, so
+  again nothing reports a problem. Overridden.
+
+`node scripts/check-menu-fit.mjs` opens both pages at the bars-showing height
+of five iPhones and fails if the drawer scrolls, if fewer than four icons are
+visible, if the row ends below the screen, or if any two parts of the menu are
+drawn on top of each other. It runs in `deploy.sh` with the other gates, and
+it was negative-tested five ways: a nav item grown, the icon row pushed down,
+an icon hidden, a part moved over another, and the clean build.
+
+The tightest fit is the iPhone SE with both bars showing — 553px, of which the
+menu needs 534. Below about 535px the drawer scrolls rather than overlapping.
+No iPhone in service is that short; a fold-out or a very old Android could be.
+
 ## Deploying
 
 `gh-pages` is the live branch. rsync `public/` into a worktree of
@@ -241,6 +289,7 @@ client's to fix.
 
 | Date | Change |
 | --- | --- |
+| 2026-08-26 | Mobile menu made to fit one phone screen: `dvh` sizing, `svh` clamps, flex-shrink and margin traps closed, new `check-menu-fit.mjs` gate in `deploy.sh`. |
 | 2026-08-26 | WhatsApp and phone chips added to the contact row in all three placements; chip counts and both links gated. |
 | 2026-08-26 | Handover date moved from Q1 2027 to Q1 2028 across both pages, with a counted gate in `--check`. |
 | 2026-08-16 | `/early-bird/` made fit to index; `--check` repaired in three places. |

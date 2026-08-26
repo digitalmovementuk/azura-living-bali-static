@@ -461,6 +461,83 @@ const ICON_TAG = /<(?:link|meta)[^>]*Azura_White_Logo__No_Background_[^>]*>\s*/g
 const brokenIcons = (html.match(ICON_TAG) || []).length;
 if (brokenIcons !== 4) failures.push(`old favicon tags (${brokenIcons} of 4)`);
 html = html.replace(ICON_TAG, '');
+// ── The open menu has to fit one phone screen ────────────────────────────────
+// The panel's own rule reads `height:100svh;min-height:100vh`. Those cancel
+// each other out, and the wrong one wins: on iOS `100vh` is the height with
+// Safari's bars HIDDEN, so `min-height` stretches the panel about 114px past
+// the screen the visitor is actually looking at. The contact button and the
+// icon row then sit under the toolbar and the panel scrolls to reach them.
+//
+// It measures perfectly in a desktop browser at the same pixel size, which is
+// why it survived this long: there, `100vh` and the visible height are the
+// same number, so every screenshot and every probe agrees the menu fits.
+//
+// Fallback first, then the dynamic unit. A browser that has never heard of
+// `dvh` drops that line and keeps `100vh`; one that knows it tracks the height
+// actually on screen as the bars come and go, so the panel never leaves a
+// stripe of the page showing underneath.
+const MENU_HEIGHT_OLD = 'height:100svh;min-height:100vh;';
+const MENU_HEIGHT_NEW = 'height:100vh;height:100dvh;';
+
+// Sizing the contents to fit, rather than hoping they do.
+//
+// The stylesheet's own answer was a second breakpoint, `max-height:760px`,
+// that compacts everything. It cannot work here: a media query is answered
+// with the LARGE viewport height, the one with the bars hidden, so an
+// iPhone 14 (844) is told it has room it will not have (724) and keeps the
+// roomy layout. The devices it does catch are exactly the ones with least
+// space. So the sizes below come off `svh` — the SMALL viewport, bars shown,
+// the least room the visitor will ever have — and the layout fits whether the
+// bars are there or not, on every iPhone, without a height breakpoint at all.
+//
+// Every clamp keeps a floor in px: 44px on anything you tap, which is Apple's
+// minimum target, and the row of icons and the button stay thumb-sized on the
+// smallest screen even though the proportional value would go smaller.
+//
+// Measured after the change, at the visible height of each current iPhone —
+// see the fit gate. The tightest is the SE at 375x553, which finishes with
+// room to spare rather than by a pixel.
+const MENU_FIT_CSS =
+  // The page still carries the old WordPress menu CSS, and its phone block says
+  // .contact-button{margin-top:-100px! important}. It is a landmine rather than a
+  // live fault: the panel above it has margin-top:auto, so while any free space is
+  // left the pull is simply absorbed and nothing moves. The moment the drawer runs
+  // out of room the absorption stops and the button is drawn over the last nav
+  // links -- and because a pulled-up button makes the panel measure SHORTER, the
+  // drawer still reports that everything fits. Removing it also makes the panel's
+  // box actually contain its own contents, so measuring it means something. Its
+  // media query is max-width:768px, so this override sits outside the phone block
+  // to cover exactly 768px too, and it needs !important to reach it.
+  '/*azura-menu-fit*/.menu-wrapper .contact-button{margin-top:0!important}'
+  + '@media(max-width:767px){'
+  + '.menu-wrapper .menu-popup{padding-top:max(64px,calc(env(safe-area-inset-top) + 56px));'
+  + 'padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 10px))}'
+  + '.menu-panel-intro{margin-bottom:clamp(4px,1.2svh,14px)}'
+  + '.menu-panel-intro p{display:none}'
+  + '.menu-wrapper .menu-link{min-height:clamp(44px,6.2svh,52px);padding-block:clamp(4px,.9svh,12px);'
+  + 'font-size:clamp(17px,2.7svh,24px)!important}'
+  // A flex item shrinks before it scrolls. Squeezed, the contact block keeps its
+  // children at full size and they ride up over the last nav links -- and because the
+  // panel itself got shorter, the drawer still measures as "fits, no scrolling".
+  // Pinned, a genuine shortage of room scrolls, which is at least honest.
+  + '.menu-content,.menu-contact-panel{flex-shrink:0}'
+  + '.menu-contact-panel{padding-top:clamp(8px,1.6svh,20px)}'
+  + '.menu-contact-panel p{display:none}'
+  + '.menu-wrapper .contact-button{min-height:clamp(44px,6svh,52px)}'
+  + '.menu-whatsapp{margin-top:clamp(6px,1.2svh,14px);font-size:clamp(12px,1.7svh,15px)}'
+  + `.${MARK}-social--menu{--chip:clamp(38px,6svh,48px);--glyph:clamp(16px,2.5svh,20px);`
+  + 'margin-top:clamp(6px,1.2svh,14px)}'
+  + '}';
+
+// Appended to the end of the stylesheet that owns the drawer, not added as a
+// block of its own in the head. The drawer's rules live in the body, so a head
+// stylesheet loses to them at equal specificity — the override has to sit
+// after them, in the same element, or be written at a specificity it does not
+// need.
+const MENU_CSS_END = '@media(prefers-reduced-motion:reduce){.menu-wrapper .menu-popup,'
+  + '.menu-panel-intro,.menu-wrapper .menu-link,.menu-contact-panel,.menu-backdrop'
+  + '{transition-duration:.01ms!important;transition-delay:0s!important}}';
+
 html = rewrite(
   html,
   `<link rel="canonical" href="${CANONICAL}">`,
@@ -500,6 +577,10 @@ if (!html.includes('name="twitter:image:alt"')) {
 html = rewrite(html, HEADER_SLOT, HEADER_SLOT + socialBlock('header'), 'header social links');
 html = rewrite(html, FOOTER_SLOT, socialBlock('footer') + FOOTER_SLOT, 'footer social links');
 html = rewrite(html, MENU_SLOT, MENU_SLOT + socialBlock('menu'), 'menu social links');
+
+// The drawer, made to fit the screen it is opened on.
+html = sub(html, MENU_HEIGHT_OLD, MENU_HEIGHT_NEW, 'menu panel height');
+html = rewrite(html, MENU_CSS_END, MENU_CSS_END + MENU_FIT_CSS, 'menu fit css');
 
 // ---------------------------------------------------------------------------
 // 2. JSON-LD — the mirrored graph advertises an Article by "Partner Azura".
