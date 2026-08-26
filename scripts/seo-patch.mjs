@@ -509,6 +509,17 @@ const MENU_FIT_CSS =
   // media query is max-width:768px, so this override sits outside the phone block
   // to cover exactly 768px too, and it needs !important to reach it.
   '/*azura-menu-fit*/.menu-wrapper .contact-button{margin-top:0!important}'
+  // With the drawer open the page behind it must not move. The page's own lock
+  // is overflow:hidden on <html> and <body>; desktop browsers obey it and iOS
+  // Safari does not -- a touch drag scrolls the document anyway, and the site
+  // slides into view under a panel that is only as tall as the visible screen.
+  // What iOS does obey is a body that is out of the scroll flow, so the class
+  // below does that; the script that adds it remembers the scroll position and
+  // hands it back on close. overscroll-behavior:contain stops a drag inside the
+  // drawer from chaining to the page once the drawer's own scroll runs out.
+  + 'body.azura-scroll-lock{position:fixed!important;left:0!important;right:0!important;'
+  + 'width:100%!important;overflow:hidden!important;overscroll-behavior:none}'
+  + '.menu-wrapper .menu-popup{overscroll-behavior:contain}'
   + '@media(max-width:767px){'
   + '.menu-wrapper .menu-popup{padding-top:max(64px,calc(env(safe-area-inset-top) + 56px));'
   + 'padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 10px))}'
@@ -581,6 +592,42 @@ html = rewrite(html, MENU_SLOT, MENU_SLOT + socialBlock('menu'), 'menu social li
 // The drawer, made to fit the screen it is opened on.
 html = sub(html, MENU_HEIGHT_OLD, MENU_HEIGHT_NEW, 'menu panel height');
 html = rewrite(html, MENU_CSS_END, MENU_CSS_END + MENU_FIT_CSS, 'menu fit css');
+
+// Freezing the page while the drawer is open. This watches the class the menu
+// already puts on <html>, so every way of opening it -- tapping the button,
+// Enter or Space on it, the backdrop, Escape -- is covered without touching the
+// menu's own code. It goes in last, just before </body>: build-guide.mjs copies
+// everything between the footer and </body> onto the guide page, so the drawer
+// there is locked by the same script rather than a second copy of it.
+const MENU_LOCK_JS = '<script id="azura-menu-scroll-lock">'
+  + '(function(){var doc=document.documentElement,y=0,locked=false;'
+  + 'function lock(){if(locked)return;y=window.pageYOffset||doc.scrollTop||0;locked=true;'
+  + 'if(window.azuraLenis&&window.azuraLenis.stop)window.azuraLenis.stop();'
+  + 'document.body.style.top=(-y)+"px";document.body.classList.add("azura-scroll-lock");}'
+  + 'function unlock(){if(!locked)return;locked=false;'
+  + 'document.body.classList.remove("azura-scroll-lock");document.body.style.top="";'
+  // the page asks for smooth scrolling, which would turn giving the position
+  // back into a visible slide down the page. It has to land, not travel.
+  + 'var sb=doc.style.scrollBehavior;doc.style.scrollBehavior="auto";'
+  + 'window.scrollTo(0,y);doc.style.scrollBehavior=sb;'
+  + 'if(window.azuraLenis&&window.azuraLenis.start){window.azuraLenis.start();'
+  + 'if(window.azuraLenis.scrollTo)window.azuraLenis.scrollTo(y,{immediate:true});}}'
+  + 'new MutationObserver(function(){'
+  + 'doc.classList.contains("azura-menu-open")?lock():unlock();'
+  + '}).observe(doc,{attributes:true,attributeFilter:["class"]});})();'
+  + '<\/script>';
+// The mirrored page carries the ROI calculator as a whole second HTML document,
+// so at this point there are TWO </body> tags and the first one is the
+// calculator's, several hundred lines above the footer. Anchoring on the first
+// match put the script mid-page and let a later clean-up step ("calculator:
+// nested closing tags") swallow the </body> it had just written -- while the
+// end-of-run invariant still counted exactly one </body> and reported success.
+// Attach to the LAST one, which is the page's own.
+{
+  const at = html.lastIndexOf('</body>');
+  if (at < 0) failures.push('menu scroll lock');
+  else html = html.slice(0, at) + MENU_LOCK_JS + '\n' + html.slice(at);
+}
 
 // ---------------------------------------------------------------------------
 // 2. JSON-LD — the mirrored graph advertises an Article by "Partner Azura".

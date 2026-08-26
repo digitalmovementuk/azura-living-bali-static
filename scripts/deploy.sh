@@ -26,6 +26,12 @@ node scripts/analytics-cleanup.mjs --check
 # fault was a height rule that measures fine everywhere except on a real phone.
 node scripts/check-menu-fit.mjs --check
 
+# And this one proves the page behind the open drawer is actually frozen. The
+# fault it guards against -- overflow:hidden, which iOS ignores for a touch drag --
+# looks fine in every desktop browser, so it asserts the mechanism iOS honours
+# rather than "the page did not move".
+node scripts/check-menu-lock.mjs --check
+
 git fetch origin gh-pages
 git worktree add --detach "$WT" origin/gh-pages
 

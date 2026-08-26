@@ -253,6 +253,51 @@ The tightest fit is the iPhone SE with both bars showing — 553px, of which the
 menu needs 534. Below about 535px the drawer scrolls rather than overlapping.
 No iPhone in service is that short; a fold-out or a very old Android could be.
 
+### Freezing the page behind the open menu
+
+A fitting drawer was still not a working one. With the menu open you could
+scroll, and the site slid past underneath a panel that is only as tall as the
+screen — reported as "scrolling down will go beyond menu seeing parts of the
+underlying website".
+
+The page's lock was `overflow:hidden` on `<html>` and `<body>`. Every desktop
+browser obeys that. iOS Safari does not obey it for a touch drag, so on the one
+device the drawer is built for, the lock did nothing. What iOS does obey is a
+body that is no longer in the scroll flow, so `body.azura-scroll-lock` sets
+`position:fixed` and the script stores the scroll position in `top:-Ypx` and
+hands it back on close, with `scroll-behavior` forced to `auto` so the page
+lands rather than visibly travelling. Lenis is stopped and restarted around it.
+The drawer itself gets `overscroll-behavior:contain`, so a drag inside it stops
+at its own edge instead of chaining to the page. `touch-action:none` was
+considered and rejected: it is intersected down the ancestor chain, so it would
+also kill the drawer's own scrolling on a very short screen.
+
+The script watches the `azura-menu-open` class the menu already puts on
+`<html>`, so every way of opening and closing it — the button, Enter, Space,
+the backdrop, Escape — is covered without touching the menu's code.
+
+One trap in getting it onto the page: the mirrored home page carries the ROI
+calculator as a **whole second HTML document**, so while patching there are two
+`</body>` tags and the first one is the calculator's, hundreds of lines above
+the footer. Anchoring on the first match put the script mid-page, and a later
+clean-up step then swallowed the `</body>` it had written — while the end-of-run
+invariant still counted exactly one `</body>` and reported a clean build. It
+attaches to the **last** `</body>`, and `build-guide.mjs` copies everything
+between the footer and that tag onto the guide page, so both pages are locked by
+the same script.
+
+`node scripts/check-menu-lock.mjs` opens both pages at three phone sizes from
+900px down the page and fails if the body is not fixed, if it is not held at the
+visitor's exact position, if the document still has anything left to scroll, if
+a scroll attempt moves it, if the drawer's overscroll is not contained, or if
+closing does not return to the pixel. It asserts the *mechanism* rather than
+"the page did not move", because a desktop browser cannot reproduce an iOS touch
+drag and so would pass on the broken build. It runs in `deploy.sh`, and it was
+negative-tested three ways: the body forced back to `position:static` (24
+failures, including "the page moved 3100px while the menu was open"), the
+drawer's overscroll set back to `auto` (6 failures), and the previous build with
+the script stripped out (24 failures).
+
 ## Deploying
 
 `gh-pages` is the live branch. rsync `public/` into a worktree of
@@ -289,6 +334,7 @@ client's to fix.
 
 | Date | Change |
 | --- | --- |
+| 2026-08-26 | Page frozen behind the open mobile menu — `position:fixed` body with the scroll position stored and restored, `overscroll-behavior:contain` on the drawer, new `check-menu-lock.mjs` gate in `deploy.sh`. |
 | 2026-08-26 | Mobile menu made to fit one phone screen: `dvh` sizing, `svh` clamps, flex-shrink and margin traps closed, new `check-menu-fit.mjs` gate in `deploy.sh`. |
 | 2026-08-26 | WhatsApp and phone chips added to the contact row in all three placements; chip counts and both links gated. |
 | 2026-08-26 | Handover date moved from Q1 2027 to Q1 2028 across both pages, with a counted gate in `--check`. |

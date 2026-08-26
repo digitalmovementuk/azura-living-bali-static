@@ -44,6 +44,9 @@ const PHONES = [
 ];
 const PAGES = ['/', '/bali-property-investment/'];
 
+// A local folder is served here; an http root is checked where it actually lives,
+// because the live host is the only place that proves what a visitor gets.
+const REMOTE = ROOT.startsWith('http');
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.webp': 'image/webp' };
 const server = http.createServer((req, res) => {
   let f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
@@ -52,8 +55,8 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
 });
-await new Promise((r) => server.listen(0, r));
-const base = `http://127.0.0.1:${server.address().port}`;
+if (!REMOTE) await new Promise((r) => server.listen(0, r));
+const base = REMOTE ? ROOT.replace(/\/$/, '') : `http://127.0.0.1:${server.address().port}`;
 
 const browser = await chromium.launch({ channel: 'chrome' });
 const failures = [];
@@ -122,11 +125,11 @@ for (const pagePath of PAGES) {
 }
 
 await browser.close();
-server.close();
+if (!REMOTE) server.close();
 
 if (failures.length) {
   console.error(`FAIL  the mobile menu does not fit (${failures.length}):`);
   failures.forEach((f) => console.error(`  - ${f}`));
   process.exit(1);
 }
-console.log(`OK    the mobile menu fits every phone screen checked (${PAGES.length} pages x ${PHONES.length} sizes); tightest gap under the icons: ${Math.round(tightest)}px`);
+console.log(`OK    ${REMOTE ? base + ' — ' : ''}the mobile menu fits every phone screen checked (${PAGES.length} pages x ${PHONES.length} sizes); tightest gap under the icons: ${Math.round(tightest)}px`);
