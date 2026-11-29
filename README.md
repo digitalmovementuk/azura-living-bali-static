@@ -306,7 +306,9 @@ the script stripped out (24 failures).
 ## The handover date
 
 The owner, Ayham, moved the handover from **Q1 2027 to Q1 2028** on
-2026-08-26. Only the year changed; the quarter framing is his own wording.
+2026-08-26, then from **Q1 2028 to Q4 2028** on 2026-11-29 (WhatsApp).
+The copy now reads "Q4 2028", "late 2028" and "fourth quarter of 2028";
+`seo-patch.mjs --check` fails on any leftover Q1 wording.
 
 The date sits in eight places, and no two of them are edited the same way:
 
@@ -334,6 +336,7 @@ client's to fix.
 
 | Date | Change |
 | --- | --- |
+| 2026-11-29 | Handover date moved from Q1 2028 to Q4 2028 on both pages (Ayham, WhatsApp); new gate rejects any Q1 2028 / "early 2028" / "first quarter" leftover. |
 | 2026-08-26 | Page frozen behind the open mobile menu — `position:fixed` body with the scroll position stored and restored, `overscroll-behavior:contain` on the drawer, new `check-menu-lock.mjs` gate in `deploy.sh`. |
 | 2026-08-26 | Mobile menu made to fit one phone screen: `dvh` sizing, `svh` clamps, flex-shrink and margin traps closed, new `check-menu-fit.mjs` gate in `deploy.sh`. |
 | 2026-08-26 | WhatsApp and phone chips added to the contact row in all three placements; chip counts and both links gated. |

@@ -1238,7 +1238,8 @@ html = subAll(html, `${WC}ROI up to 18% p.a.${WE}`, `${WC}Projected ROI up to 18
   2, 'ROI card');
 
 // ---------------------------------------------------------------------------
-// 5b. Handover moves from Q1 2027 to Q1 2028.
+// 5b. Handover moves from Q1 2027 to Q1 2028 (2026-08-26), then to Q4 2028
+//     (2026-11-29, Ayham via WhatsApp: "change Handover Q1 2028 to Handover Q4 2028").
 //
 //    Ayham, the owner, gave the instruction on 2026-08-26. Only the year
 //    changes; the quarter framing is his own. The date sits in the client's
@@ -1247,7 +1248,7 @@ html = subAll(html, `${WC}ROI up to 18% p.a.${WE}`, `${WC}Projected ROI up to 18
 //    guide page's guide-copy.json twice). Counted, not looked for: one
 //    surviving 2027 is exactly the failure a presence test cannot see.
 // ---------------------------------------------------------------------------
-html = subAll(html, `${WC}Q1 2027${WE}`, `${WC}Q1 2028${WE}`, 2, 'handover date');
+html = subAll(html, `${WC}Q1 2027${WE}`, `${WC}Q4 2028${WE}`, 2, 'handover date');
 
 // ---------------------------------------------------------------------------
 // 6. The ROI calculator was a whole second HTML document.
@@ -1434,6 +1435,11 @@ if (CHECK) {
   if (stale2027) missing.push(`stale 2027 handover date (${stale2027}x)`);
   const handover2028 = (current.match(/2028/g) || []).length;
   if (handover2028 !== 6) missing.push(`2028 handover dates (${handover2028} of 6)`);
+  // Since 2026-11-29 the quarter is Q4. No trace of the old Q1 wording may survive.
+  const staleQ1 = (current.match(/Q1 2028|early 2028|first quarter of 2028/g) || []).length;
+  if (staleQ1) missing.push(`stale Q1 2028 handover wording (${staleQ1}x)`);
+  const q4 = (current.match(/Q4 2028|late 2028|fourth quarter of 2028/g) || []).length;
+  if (q4 !== 6) missing.push(`Q4 2028 handover wording (${q4} of 6)`);
 
   // The calculator's wrapper. Two <title> elements in one document is the tell.
   const titles = (current.match(/<title[ >]/g) || []).length;
