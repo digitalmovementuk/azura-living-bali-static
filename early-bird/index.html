@@ -373,6 +373,13 @@ html body.home.page-id-4371 .elementor-4371 .elementor-element.elementor-element
   .azura-invest-conv-sticky.is-on{transform:none}
   .azura-invest-conv-sticky a{flex:1;min-height:46px;font-size:15px;padding:10px 12px}
   html.az-sticky-on body{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}
+  /* Scroll lines fix (30.11.2026): Elementor animated container borders from 3px to 0 while scrolling; borders now change instantly. */
+  :root{--border-transition:0s}
+  .e-con,.e-con>.e-con-inner,.elementor-widget-container,.elementor-element{transition-property:background,background-color,box-shadow,transform,opacity!important}
+  /* Blurred calculator cards drew a hairline at their edge on iPhone; plain tinted cards instead. */
+  .backdrop-blur{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .backdrop-blur.bg-\[\#ffffff1a\]{background-color:rgba(20,24,20,.38)!important}
+  .azura-invest-conv-sticky{will-change:transform}
   .elementor-element.elementor-element-14f696b:not(:has(img)),.elementor-element.elementor-element-4f51ba4:not(:has(img,iframe,video,svg)),.elementor-element.elementor-element-cf89dcf:not(:has(img,iframe,svg)){display:none!important}
   .elementor-element.elementor-element-91a1df6,.elementor-element.elementor-element-468b24c{display:none!important}
   html.az-solid-head header[data-rocket-location-hash] .e-con.e-parent,html.az-solid-head header[data-rocket-location-hash] .elementor-sticky--active{background:var(--az-dark)!important;background-image:none!important}
@@ -421,6 +428,9 @@ body .elementor-element.elementor-element-83f1007.elementor-invisible,body .azur
       else{var chk=function(){set(scrollY>innerHeight*0.8);};addEventListener('scroll',chk,{passive:true});chk();}
     }
   }
+  // Speed fix (30.11.2026): the 2.2 MB hero film starts after the page has loaded; the poster shows until then.
+  var startHero=function(){var hv=document.querySelector('video[data-azura-hero-video][data-src]');if(!hv)return;hv.src=hv.getAttribute('data-src');hv.removeAttribute('data-src');var pr=hv.play&&hv.play();if(pr&&pr.catch)pr.catch(function(){});};
+  if(document.readyState==='complete')setTimeout(startHero,300);else addEventListener('load',function(){setTimeout(startHero,300);});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
 })();
 </script>
