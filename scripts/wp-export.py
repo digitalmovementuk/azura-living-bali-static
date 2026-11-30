@@ -181,6 +181,51 @@ for fp in targets:
     if n != t: open(fp, 'w', encoding='utf-8', errors='surrogateescape').write(n)
 print(f'webp copies: {len(swaps)}')
 
+# 5c. phones get phone-sized hero photos (desktop files and markup unchanged)
+PHONE = [  # (photo, crop width:height, max width, pages)
+    ('/wp-content/uploads/2025/07/4-fasad-belakang-scaled.webp', 0.8, 1080, ['early-bird/']),   # early-bird background (phone largest paint)
+    ('/assets/images/azura-hero-poster.jpg', 0.5, 1080, ['', 'bali-property-investment/']),   # home + guide hero behind the video
+]
+MQ = '(max-width:767px)'
+def phone_copy(rel, aspect, width):
+    src = os.path.join(OUT, rel.lstrip('/'))
+    im = Image.open(src).convert('RGB'); W, H = im.size
+    cw = min(W, round(H * aspect)); x = (W - cw) // 2
+    im = im.crop((x, 0, x + cw, H))
+    if cw > width: im = im.resize((width, round(H * width / cw)), Image.LANCZOS)
+    dst = re.sub(r'\.\w+$', '-phone.webp', src); im.save(dst, 'WEBP', quality=80, method=6)
+    return '/' + os.path.relpath(dst, OUT)
+phones = {rel: (phone_copy(rel, a, w), pg) for rel, a, w, pg in PHONE if os.path.exists(os.path.join(OUT, rel.lstrip('/')))}
+def imp(body):  # every declaration !important so late WordPress/WP Rocket styles cannot undo it
+    return ';'.join(d if '!important' in d or not d.strip() else d + '!important' for d in body.split(';'))
+n_phone = 0
+for p in html:
+    fp = os.path.join(OUT, p, 'index.html'); t = open(fp, encoding='utf-8').read(); o = t
+    rules, pre = [], []
+    for rel, (ph, pg) in phones.items():
+        if p not in pg: continue
+        for m in re.finditer(r'url\([\'"]?' + re.escape(rel) + r'[\'"]?\)', t):
+            lb = t.rfind('{', 0, m.start()); rb = t.find('}', m.end())
+            if lb < 0 or rb < 0 or '}' in t[lb:m.start()] or '<' in t[lb:rb]: continue   # not inside a CSS rule
+            cut = t.rfind('}', 0, lb); st = t.rfind('<style', 0, lb)
+            if st > cut: cut = t.find('>', st)
+            sel = t[cut + 1:lb].strip()
+            if sel and '<' not in sel and not sel.startswith('@'):
+                body = imp(t[lb + 1:rb].replace(rel, ph))
+                if '--wpr-bg-' in body: body = body.rstrip(';') + f";background-image:url('{ph}')!important"   # WP Rocket waits for a script; phones show it at once
+                rules.append(sel + '{' + body + '}')
+        if any(ph in r for r in rules):
+            pre.append(f'<link rel="preload" as="image" href="{ph}" media="{MQ}" fetchpriority="high">')
+            # an existing desktop preload of the same photo now only runs on bigger screens
+            t = re.sub(r'(<link rel="preload" as="image" href="' + re.escape(rel) + r'")(?![^>]*media=)', r'\1 media="(min-width:768px)"', t)
+    if rules:
+        css = '<style id="azura-phone-photos">@media ' + MQ + '{' + ''.join(dict.fromkeys(rules)) + '}</style>'
+        t = t.replace('</head>', ''.join(pre) + css + '</head>', 1)
+        # put the phone preload early, before the big style sheets
+        t = t.replace(''.join(pre), '', 1); t = re.sub(r'(<meta charset[^>]*>)', lambda m: m.group(1) + ''.join(pre), t, count=1)
+    if t != o: open(fp, 'w', encoding='utf-8').write(t); n_phone += 1
+print(f'phone photos: {len(phones)} files, {n_phone} pages')
+
 # 6. gates
 errors = []
 home = open(os.path.join(OUT, 'index.html'), encoding='utf-8').read()
@@ -195,6 +240,7 @@ for p in PAGES:
     if re.search(r'noindex', t, re.I): errors.append(f'{name}: noindex left')
     if GA4 not in t: errors.append(f'{name}: GA4 missing')
     if 'wa.me' not in t: errors.append(f'{name}: WhatsApp link missing')
+    if name in ('home', 'early-bird/') and 'azura-phone-photos' not in t: errors.append(f'{name}: phone photo missing')
 for c in ['CNAME', 'robots.txt', 'sitemap.xml', '.nojekyll']:
     if not os.path.exists(os.path.join(OUT, c)): errors.append(f'{c} missing')
 if open(os.path.join(OUT, 'CNAME')).read().strip() != 'azuralivingbali.com': errors.append('CNAME wrong')
