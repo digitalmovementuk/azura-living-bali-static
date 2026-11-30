@@ -287,6 +287,94 @@ const SOCIAL_CSS =
   + `.${MARK}-social--footer{justify-content:center;margin:22px 0 2px}`
   + '</style>';
 
+// ---------------------------------------------------------------------------
+// Site UI pass, 30.11.2026: top-bar contact, hero enquiry card, quieter
+// scrolling on desktop. Shared by all three pages (the guide takes the home
+// page's <head>, the early-bird page gets the same blocks inserted below).
+// ---------------------------------------------------------------------------
+const CONTACT_EMAIL = 'info@azuraboutiquevillas.com';
+const GHL_FORM_ID = 'SAdKgPTvK83xJrZczQcN';   // the form the page already embeds three times
+const ICON_PHONE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
+const ICON_MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2v.5l8 5 8-5V7H4zm16 2.85-7.47 4.67a1 1 0 0 1-1.06 0L4 9.85V17h16V9.85z"/></svg>';
+
+const TOPCONTACT_HTML = `<div class="${MARK}-topcontact">`
+  + `<a class="${MARK}-topcontact__link" href="${PHONE_URL}" aria-label="Call Azura Living Bali on ${PHONE_DISPLAY}">${ICON_PHONE}<span>${PHONE_DISPLAY}</span></a>`
+  + `<a class="${MARK}-topcontact__link" href="mailto:${CONTACT_EMAIL}" aria-label="Email Azura Living Bali at ${CONTACT_EMAIL}">${ICON_MAIL}<span>${CONTACT_EMAIL}</span></a>`
+  + '</div>';
+
+// Same GHL form, same id, same route as the three embeds already on the page.
+// Only the element id differs: form_embed.js de-duplicates by that id, and a
+// shared one would make it drop this copy or one of the others.
+const ENQUIRY_CARD_HTML = `<div id="${MARK}-enquiry" tabindex="-1" class="${MARK}-enquiry" role="region" aria-labelledby="${MARK}-enquiry-title">`
+  + `<p class="${MARK}-enquiry__title" id="${MARK}-enquiry-title">Get the brochure &amp; villa prices</p>`
+  + `<p class="${MARK}-enquiry__lead">Leave your name and WhatsApp number and an advisor will get back to you.</p>`
+  + `<iframe src="https://api.leadconnectorhq.com/widget/form/${GHL_FORM_ID}" style="width:100%;height:400px;border:none;border-radius:3px" id="inline-${GHL_FORM_ID}-hero" data-layout="{'id':'INLINE'}" data-trigger-type="alwaysShow" data-trigger-value="" data-activation-type="alwaysActivated" data-activation-value="" data-deactivation-type="neverDeactivate" data-deactivation-value="" data-form-name="Chat With Advisor" data-height="400" data-layout-iframe-id="inline-${GHL_FORM_ID}-hero" data-form-id="${GHL_FORM_ID}" title="Brochure and villa prices enquiry"></iframe>`
+  + '</div>';
+
+const TOPBAR_ANCHOR = '<div class="elementor-element elementor-element-060e7b2 e-con-full e-flex e-con e-child" data-id="060e7b2" data-element_type="container" data-e-type="container">';
+const HDR = ['.elementor-4410', '.elementor-3625']
+  .map((t) => `${t} .elementor-element.elementor-element-e18a4ee`);
+const UI_CSS = `<style id="${MARK}-ui-css">`
+  // Scroll lines 3: the page behind everything is the page's own cream.
+  + 'html,body{background:#f7f8f9!important}'
+  // Scroll lines 1: no frosted strip. Clear over the hero, solid once scrolled.
+  + `${HDR.join(',')}{background-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:background-color .3s ease}`
+  + `${HDR.map((h) => `body.azura-scrolled ${h}`).join(',')}{background-color:#2C2C2C!important}`
+  // Scroll lines 4: hairlines softened, blur dropped where the card is solid,
+  // glass kept where it sits over a picture but given its own stable layer.
+  + '.elementor-element-588f10e,.elementor-element-588f10e .elementor-button{border-color:rgba(44,44,44,.12)!important}'
+  + '.elementor-element-bcde879,.elementor-element-bcde879 .elementor-button{border-width:1px!important;border-color:rgba(0,0,0,.12)!important}'
+  + `details.${MARK}-q{border-color:rgba(0,0,0,.08)!important}`
+  + '.elementor-element.elementor-element-588b524{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'
+  // Glass blur over a plain colour shows nothing and flickers in Safari while scrolling: off on solid backgrounds only (photo/video overlays keep it).
+  + ':is(.elementor-swiper-button,.elementor-element-cd6ff60,.elementor-element-283cb66,.elementor-element-ce92a2d,.elementor-element-af3161f,.elementor-element-d81adaa,.elementor-element-da5ae89,.backdrop-blur){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'
+  + '.elementor-element-cd6ff60,.elementor-element-283cb66,.elementor-element-ffc76a0,.elementor-element-3f5636e,.elementor-element-af3d89e{isolation:isolate;-webkit-backface-visibility:hidden;backface-visibility:hidden}'
+  // Top-bar contact: written out on desktop, two round icons on phones.
+  + `.${MARK}-topcontact{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:2;display:flex;align-items:center;gap:2px;background:rgba(44,44,44,.85);border-radius:999px;padding:3px 12px}`
+  + `.${MARK}-topcontact__link{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 8px;color:#fff!important;font:500 14px/1.2 Poppins,sans-serif;text-decoration:none!important;white-space:nowrap}`
+  + `.${MARK}-topcontact__link:hover,.${MARK}-topcontact__link:focus-visible{color:#D1A30A!important}`
+  + `.${MARK}-topcontact__link:focus-visible{outline:2px solid #D1A30A;outline-offset:2px;border-radius:999px}`
+  + `.${MARK}-topcontact svg{width:16px;height:16px;flex:none;fill:currentColor}`
+  + `@media(max-width:1024px){.${MARK}-topcontact{background:none;padding:0;gap:6px}`
+  + `.${MARK}-topcontact__link{width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%;background:#2C2C2C}`
+  + `.${MARK}-topcontact__link span{display:none}.${MARK}-topcontact svg{width:18px;height:18px}}`
+  // Hero: about two thirds of the screen on desktop, the form beside the
+  // headline; on phones the hero is as tall as what is in it.
+  + `.${MARK}-enquiry{box-sizing:border-box;width:100%;background:#fff;border-radius:14px;padding:20px 20px 6px;box-shadow:0 18px 50px rgba(0,0,0,.28);color:#2C2C2C;position:relative;z-index:2;scroll-margin-top:110px}`
+  + `.${MARK}-enquiry:focus{outline:none}.${MARK}-enquiry:focus-visible{outline:2px solid #D1A30A;outline-offset:3px}`
+  + `.${MARK}-enquiry__title{margin:0 0 4px;font:600 20px/1.3 Poppins,sans-serif;color:#2C2C2C}`
+  + `.${MARK}-enquiry__lead{margin:0 0 6px;font:400 14px/1.5 Poppins,sans-serif;color:#555}`
+  + '@media(min-width:1025px){'
+  + '.elementor-element.elementor-element-cf6720d{min-height:max(620px,66vh)!important;height:auto!important}'
+  + `.elementor-element.elementor-element-cf6720d:has(.${MARK}-enquiry){padding-top:130px!important;padding-bottom:56px!important;justify-content:center!important}`
+  + `.elementor-element.elementor-element-fbc38cf:has(>.${MARK}-enquiry){display:grid!important;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:1fr auto auto auto 1fr;column-gap:56px;align-items:start;padding-top:0!important;padding-bottom:0!important}`
+  + `.elementor-element-fbc38cf>.elementor-element-97d89fa{grid-column:1;grid-row:2}.elementor-element-fbc38cf>.elementor-element-ca759e1{grid-column:1;grid-row:3}`
+  + `.elementor-element-fbc38cf>.elementor-element-5f918c3{grid-column:1;grid-row:4}.elementor-element-fbc38cf>.elementor-element-c43bc18{grid-column:1;grid-row:5}`
+  + `.elementor-element-fbc38cf>.${MARK}-enquiry{grid-column:2;grid-row:1/6;align-self:center;margin:0}`
+  + `.elementor-element-cf6720d:has(.${MARK}-enquiry) .elementor-element.elementor-element-3c03ceb{justify-content:flex-start!important;padding-left:max(100px,calc((100% - 1236px) / 2))!important;padding-right:0!important}.elementor-element-cf6720d:has(.${MARK}-enquiry) .elementor-element.elementor-element-e0ae99d{justify-content:flex-start!important}`
+  + '.elementor-element.elementor-element-91a1df6,.elementor-element.elementor-element-670e5ac{display:none!important}}'
+  + '@media(max-width:1024px){'
+  + '.elementor-element.elementor-element-cf6720d{min-height:0!important;height:auto!important}'
+  + `:is(.elementor-element-cf6720d,.elementor-element-cf6720d>.e-con-inner):has(>.${MARK}-enquiry){display:flex!important;flex-direction:column!important}`
+  + '.elementor-element-cf6720d .elementor-element.elementor-element-3c03ceb{position:static!important;order:2}'
+  + `.${MARK}-enquiry{order:3;margin:20px 0 28px}`
+  + '.elementor-element.elementor-element-670e5ac{display:none!important}}'
+  + '</style>';
+
+// Scroll lines 2: the closed drawer's shadow fell ~80px onto the page.
+const MENU_SCROLL_CSS = '.menu-wrapper .menu-popup{box-shadow:none;transform:translate3d(calc(-100% - 120px),0,0)}'
+  + '#menu-toggle:checked~.menu-popup{box-shadow:28px 0 70px rgba(0,0,0,.32);transform:translate3d(0,0,0)}';
+
+// Solid header once scrolled; the brochure buttons scroll to the hero form
+// and focus it; the founder-story button scrolls to the film and plays it.
+const UI_JS = `<script id="${MARK}-ui">(()=>{const b=document.body;`
+  + "const t=()=>b.classList.toggle('azura-scrolled',scrollY>40);addEventListener('scroll',t,{passive:true});t();"
+  + "const r=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;"
+  + "const go=(sel,after)=>document.addEventListener('click',(e)=>{const a=e.target.closest&&e.target.closest('a[href=\"'+sel+'\"]');if(!a)return;const el=document.querySelector(sel);if(!el)return;e.preventDefault();e.stopPropagation();el.scrollIntoView({behavior:r()?'auto':'smooth',block:'center'});after(el);},true);"
+  + `go('#${MARK}-enquiry',(el)=>el.focus({preventScroll:true}));`
+  + "go('#founder-story-video',(v)=>{const p=v.play&&v.play();if(p&&p.catch)p.catch(()=>{});});"
+  + '})();</script>';
+
 // The empty left column of the fixed bar.
 //
 // The bar has three columns: this one, the centred logo, and a right-hand
@@ -552,7 +640,7 @@ const MENU_CSS_END = '@media(prefers-reduced-motion:reduce){.menu-wrapper .menu-
 html = rewrite(
   html,
   `<link rel="canonical" href="${CANONICAL}">`,
-  `<link rel="canonical" href="${CANONICAL}">\n${ICON_LINKS}\n${SOCIAL_CSS}`,
+  `<link rel="canonical" href="${CANONICAL}">\n${ICON_LINKS}\n${SOCIAL_CSS}\n${UI_CSS}`,
   'icon block'
 );
 
@@ -591,7 +679,7 @@ html = rewrite(html, MENU_SLOT, MENU_SLOT + socialBlock('menu'), 'menu social li
 
 // The drawer, made to fit the screen it is opened on.
 html = sub(html, MENU_HEIGHT_OLD, MENU_HEIGHT_NEW, 'menu panel height');
-html = rewrite(html, MENU_CSS_END, MENU_CSS_END + MENU_FIT_CSS, 'menu fit css');
+html = rewrite(html, MENU_CSS_END, MENU_CSS_END + MENU_FIT_CSS + MENU_SCROLL_CSS, 'menu fit css');
 
 // Freezing the page while the drawer is open. This watches the class the menu
 // already puts on <html>, so every way of opening it -- tapping the button,
@@ -1081,6 +1169,33 @@ if (fs.existsSync(EARLY)) {
     }
   }
 
+  // Site UI pass, 30.11.2026 — the same blocks as the home page.
+  insertEarly(spanFrom(`<style id="${MARK}-ui-css">`, '</style>'), '</head>', UI_CSS, 'before', 'early-bird ui css');
+  insertEarly(spanFrom(`<div class="${MARK}-topcontact">`, '</div>'), TOPBAR_ANCHOR, TOPCONTACT_HTML, 'before', 'early-bird top-bar contact');
+  insertEarly(spanFrom(`<script id="${MARK}-ui">`, '</script>'), '</body>', UI_JS, 'before', 'early-bird ui script');
+  // This page still carries the older drawer stylesheet (no reduced-motion
+  // block to hang the fix on). The closed rule out-ranks it by specificity;
+  // the open rule ties and sets the same end position, so order is harmless.
+  insertEarly(spanFrom(`<style id="${MARK}-menu-scroll">`, '</style>'), '</head>',
+    `<style id="${MARK}-menu-scroll">${MENU_SCROLL_CSS}</style>`, 'before', 'early-bird menu shadow');
+  rewriteEarly(/<a href="\/">/, '<a href="/" aria-label="Azura Living Bali home">', 'early-bird header logo link');
+  // rewriteEarly skips once its value is present, and the header logo above
+  // now carries the same value, so the footer logo needs its own test.
+  if (/<a href="https:\/\/azuralivingbali\.com">/.test(early)) {
+    if (CHECK) earlyFailures.push('early-bird footer logo link');
+    else early = early.replace(/<a href="https:\/\/azuralivingbali\.com">/g, () => '<a href="/" aria-label="Azura Living Bali home">');
+  }
+  {
+    const popStart = early.indexOf('<div data-elementor-type="popup"');
+    if (popStart !== -1) {
+      const lazyAt = early.indexOf('const lazyloadRunObserver');
+      const popEnd = lazyAt === -1 ? -1 : early.lastIndexOf('<script type="rocketlazyloadscript">', lazyAt);
+      if (CHECK) earlyFailures.push('early-bird dead pop-ups');
+      else if (popEnd > popStart) early = early.slice(0, popStart) + early.slice(popEnd);
+      else earlyFailures.push('early-bird pop-up strip');
+    }
+  }
+
   failures.push(...earlyFailures);
   if (!CHECK && early !== before) fs.writeFileSync(EARLY, early);
 }
@@ -1353,11 +1468,88 @@ html = html.replace(
 );
 
 // ---------------------------------------------------------------------------
+// 8. Buttons, links and the hero (30.11.2026).
+//
+//    Every Elementor pop-up on the mirror has an empty trigger list, so none
+//    ever opens; the buttons that pointed at them did nothing. The pop-ups
+//    go, and each button gets a real place to go to.
+// ---------------------------------------------------------------------------
+{
+  const popStart = html.indexOf('<div data-elementor-type="popup" data-elementor-id="3510"');
+  const lazyAt = html.indexOf('const lazyloadRunObserver');
+  const popEnd = lazyAt === -1 ? -1 : html.lastIndexOf('<script type="rocketlazyloadscript">', lazyAt);
+  if (popStart === -1 || popEnd <= popStart) failures.push('pop-up strip');
+  else html = html.slice(0, popStart) + html.slice(popEnd);
+}
+
+// One button, found by its Elementor id: the first link after it, up to its
+// closing tag. Each [from, to] must be in that link, or the run fails.
+const relink = (id, pairs) => {
+  const at = html.indexOf(`data-id="${id}"`);
+  const a = at === -1 ? -1 : html.indexOf('<a ', at);
+  const end = a === -1 ? -1 : html.indexOf('</a>', a);
+  if (end === -1) { failures.push(`button ${id}`); return; }
+  let seg = html.slice(a, end + 4);
+  for (const [from, to] of pairs) {
+    if (!seg.includes(from)) { failures.push(`button ${id}: ${from.slice(0, 40)}`); return; }
+    seg = seg.replace(from, () => to);
+  }
+  html = html.slice(0, a) + seg + html.slice(end + 4);
+};
+const POP = (x) => `href="#elementor-action%3Aaction%3Dpopup%3Aopen%26settings%3D${x}"`;
+const POP_3510 = POP('eyJpZCI6IjM1MTAiLCJ0b2dnbGUiOmZhbHNlfQ%3D%3D');
+const POP_3517 = POP('eyJpZCI6IjM1MTciLCJ0b2dnbGUiOmZhbHNlfQ%3D%3D');
+const POP_830 = POP('eyJpZCI6IjgzMCIsInRvZ2dsZSI6ZmFsc2V9');
+const POP_3502 = POP('eyJpZCI6IjM1MDIiLCJ0b2dnbGUiOmZhbHNlfQ%3D%3D');
+const BROCHURE_WA = 'href="https://wa.me/6282322846087?text=Hi%2C%20could%20you%20please%20share%20the%20Azura%20brochure%20with%20me%3F" target="_blank" rel="noopener"';
+const TO_FORM = `href="#${MARK}-enquiry"`;
+const EB = 'href="/early-bird/"';
+const EB_LABEL = 'aria-label="See the early-bird offer"';
+
+relink('4737f75', [[POP_3510, EB]]);
+relink('06e3d55', [[POP_3517, `${EB} ${EB_LABEL}`]]);
+relink('5114789', [[POP_3517, EB]]);
+relink('d6060c9', [[POP_3517, EB], ['Click <span class="click-here">Here </span>', 'See the early-bird offer']]);
+relink('e8347e2', [[POP_830, 'href="#founder-story-video"'], ['Watch the Vision Reel', 'Watch the founder story']]);
+relink('3b3d5b4', [[POP_3502, TO_FORM], ['Download Brochure', 'Ask for the brochure']]);
+relink('1048d1b', [['href="/early-bird"', `${EB} ${EB_LABEL}`]]);
+relink('db811ff', [['href="/early-bird"', `${EB} ${EB_LABEL}`]]);
+relink('05fed27', [['href="/early-bird"', EB], ['Learn More ', 'See the early-bird offer ']]);
+relink('b1f60b8', [['href="/early-bird"', EB], ['Learn More ', 'See the early-bird offer ']]);
+relink('468b24c', [[BROCHURE_WA, TO_FORM], ['Download <br /> Brochure', 'Ask for the <br /> brochure']]);
+relink('91a1df6', [[BROCHURE_WA, TO_FORM], ['Download Brochure', 'Ask for the brochure']]);
+relink('e170945', [[BROCHURE_WA, TO_FORM], ['Download Brochure', 'Ask for the brochure']]);
+
+html = subAll(html, '<a class="elementor-button elementor-size-sm" role="button">',
+  '<a class="elementor-button elementor-size-sm" href="#annual-ROI">', 2, 'ROI buttons');
+for (const [t, id] of [['overview', 'overview-d'], ['design', 'design'], ['features', 'features-d'],
+  ['calculator', 'annual-ROI'], ['location', 'location'], ['vision', 'vision'], ['payment', 'payment']]) {
+  html = rewrite(html, `href="#page-content" data-target="${t}"`, `href="#${id}" data-target="${t}"`, `menu link ${t}`);
+}
+html = rewrite(html, 'scroll-target-design e-flex e-con e-child" data-id="e9a9490"',
+  'scroll-target-design e-flex e-con e-child" id="design" data-id="e9a9490"', 'design anchor');
+html = subAll(html, '<a href="/">', '<a href="/" aria-label="Azura Living Bali home">', 1, 'header logo link');
+html = rewrite(html, '<a href="https://azuralivingbali.com">', '<a href="/" aria-label="Azura Living Bali home">', 'footer logo link');
+html = subAll(html, 'rel="nofollow" id="footer-form-button"', 'rel="nofollow noopener" id="footer-form-button"', 2, 'footer booking links');
+
+const HERO_ANCHOR = '<div class="elementor-element elementor-element-c43bc18 e-con-full e-flex e-con e-child" data-id="c43bc18" data-element_type="container" data-e-type="container">';
+html = rewrite(html, TOPBAR_ANCHOR, `${TOPCONTACT_HTML}\n${TOPBAR_ANCHOR}`, 'top-bar contact');
+html = rewrite(html, HERO_ANCHOR, `${ENQUIRY_CARD_HTML}\n${HERO_ANCHOR}`, 'hero enquiry card');
+html = rewrite(html, '</body>', `${UI_JS}\n</body>`, 'ui script');
+html = rewrite(html, '<style id="azura-critical-start">html{background:#0b0d0c}body{margin:0;background:#0b0d0c}',
+  '<style id="azura-critical-start">html{background:#f7f8f9}body{margin:0;background:#f7f8f9}', 'page backdrop');
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 if (CHECK) {
   const missing = [];
   const musts = [
+    ['site ui css', UI_CSS],
+    ['top-bar contact', TOPCONTACT_HTML],
+    ['hero enquiry card', ENQUIRY_CARD_HTML],
+    ['site ui script', UI_JS],
+    ['menu drawer shadow', MENU_SCROLL_CSS],
     ['title', `<title>${esc(COPY.meta_title)}</title>`],
     ['meta description', `<meta name="description" content="${esc(COPY.meta_description)}">`],
     ['canonical', `<link rel="canonical" href="${CANONICAL}">`],

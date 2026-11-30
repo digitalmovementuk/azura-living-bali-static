@@ -328,14 +328,15 @@ anything other than six `2028`s, and that gate was negative-tested by putting
 one `2027` back and watching it fail.
 
 `/early-bird/` names the handover milestone but carries no date, so it needed
-no change. The brochure itself is not a file on this site — "Download
-Brochure" opens WhatsApp — so whatever date the brochure PDF carries is the
+no change. The brochure itself is not a file on this site — "Ask for the
+brochure" now leads to the enquiry card in the hero — so whatever date the brochure PDF carries is the
 client's to fix.
 
 ## Change log
 
 | Date | Change |
 | --- | --- |
+| 2026-11-30 | UI pass on all three pages: hero shortened to about two-thirds of the screen on desktop with the brochure enquiry card beside the headline (below it on phones, same GoHighLevel form as before); one phone number and one email in the top bar (text on desktop, 44×44 icons on phones); five dead buttons given real destinations; empty and wordless links fixed; dead pop-ups and the unused 30.8 MB WhatsApp video removed; scroll lines fixed (clear header at the top and solid once scrolled, no blur, menu shadow only when open, cream page backdrop, lighter borders, no glass blur or leftover will-change). Local preview: `scripts/dev-watch.mjs` with browser-sync on port 5501. |
 | 2026-11-29 | Handover date moved from Q1 2028 to Q4 2028 on both pages (Ayham, WhatsApp); new gate rejects any Q1 2028 / "early 2028" / "first quarter" leftover. |
 | 2026-08-26 | Page frozen behind the open mobile menu — `position:fixed` body with the scroll position stored and restored, `overscroll-behavior:contain` on the drawer, new `check-menu-lock.mjs` gate in `deploy.sh`. |
 | 2026-08-26 | Mobile menu made to fit one phone screen: `dvh` sizing, `svh` clamps, flex-shrink and margin traps closed, new `check-menu-fit.mjs` gate in `deploy.sh`. |
