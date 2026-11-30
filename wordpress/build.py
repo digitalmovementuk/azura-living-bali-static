@@ -34,6 +34,8 @@ R_DOM = re.compile(r"(?:https?:)?//(?:www\.)?azuralivingbali\.com(/(?:wp-content
 R_DOM_E = re.compile(r"(?:https?:)?\\/\\/(?:www\.)?azuralivingbali\.com(\\/(?:wp-content\\/(?:plugins|cache|themes)|wp-includes)\\/)")
 R_REL = re.compile(r"(?<![\w\x00\x01.\\])(/(?:wp-content/(?:plugins|cache|themes)|wp-includes)/)")
 R_REL_E = re.compile(r"(?<![\w\x00\x01.])(\\/(?:wp-content\\/(?:plugins|cache|themes)|wp-includes)\\/)")
+# mixed form "/wp-content/plugins\/x\/" (first slash plain, rest escaped), e.g. elementorFrontendConfig urls.assets
+R_REL_M = re.compile(r"(?<![\w\x00\x01.\\])(/(?:wp-content/(?:plugins|cache|themes)|wp-includes)\\/)")
 R_UP = re.compile(r"(?:https?:)?//(?:www\.)?azuralivingbali\.com/wp-content/uploads/")
 R_UP_E = re.compile(r"(?:https?:)?\\/\\/(?:www\.)?azuralivingbali\.com\\/wp-content\\/uploads\\/")
 R_SITE = re.compile(r"https?://(?:www\.)?azuralivingbali\.com(?=/|[\"'\s#?]|$)")
@@ -45,6 +47,7 @@ def rw(t, body=False):
     t = R_DOM_E.sub(lambda m: P2 + m.group(1), t)
     t = R_REL.sub(lambda m: P1 + m.group(1), t)
     t = R_REL_E.sub(lambda m: P2 + m.group(1), t)
+    t = R_REL_M.sub(lambda m: P1 + m.group(1), t)
     if body:
         t = R_UP.sub("/wp-content/uploads/", t)
         t = R_UP_E.sub("\\/wp-content\\/uploads\\/", t)

@@ -306,8 +306,8 @@ const TOPCONTACT_HTML = `<div class="${MARK}-topcontact">`
 // Only the element id differs: form_embed.js de-duplicates by that id, and a
 // shared one would make it drop this copy or one of the others.
 const ENQUIRY_CARD_HTML = `<div id="${MARK}-enquiry" tabindex="-1" class="${MARK}-enquiry" role="region" aria-labelledby="${MARK}-enquiry-title">`
-  + `<p class="${MARK}-enquiry__title" id="${MARK}-enquiry-title">Get the brochure &amp; villa prices</p>`
-  + `<p class="${MARK}-enquiry__lead">Leave your name and WhatsApp number and an advisor will get back to you.</p>`
+  + `<p class="${MARK}-enquiry__title" id="${MARK}-enquiry-title">Book a discovery call</p>`
+  + `<p class="${MARK}-enquiry__lead">Leave your name and WhatsApp number and an advisor sets up a call, usually within a day.</p>`
   + `<iframe src="https://api.leadconnectorhq.com/widget/form/${GHL_FORM_ID}" style="width:100%;height:400px;border:none;border-radius:3px" id="inline-${GHL_FORM_ID}-hero" data-layout="{'id':'INLINE'}" data-trigger-type="alwaysShow" data-trigger-value="" data-activation-type="alwaysActivated" data-activation-value="" data-deactivation-type="neverDeactivate" data-deactivation-value="" data-form-name="Chat With Advisor" data-height="400" data-layout-iframe-id="inline-${GHL_FORM_ID}-hero" data-form-id="${GHL_FORM_ID}" title="Brochure and villa prices enquiry"></iframe>`
   + '</div>';
 
@@ -1287,7 +1287,7 @@ const OPENER = `<script>
 </script>`;
 
 const ACTIONS = `<div class="${MARK}-actions">
-      <a class="${MARK}-btn ${MARK}-btn-primary" href="${BROCHURE_URL}" target="_blank" rel="noopener">Download Brochure</a>
+      <a class="${MARK}-btn ${MARK}-btn-primary" href="${BROCHURE_URL}" target="_blank" rel="noopener">Get the brochure on WhatsApp</a>
       <a class="${MARK}-btn ${MARK}-btn-secondary" href="${BOOKING_URL}" target="_blank" rel="noopener">Book Discovery Call</a>
     </div>`;
 
@@ -1623,14 +1623,17 @@ if (CHECK) {
   // copy. Counted for the same reason as the two above — the strings sit in
   // the page more than once, and a single stale copy is what a presence test
   // walks straight past.
-  const stale2027 = (current.match(/2027/g) || []).length;
+  // Conversion-pass blocks (scripts/conversion-pass.mjs) repeat the handover date on
+  // purpose; the six-copies rule counts the seo-patch copies only.
+  const noConv = current.replace(/<div class="azura-invest-conv[\s\S]*?<!--\/conv-->/g, '');
+  const stale2027 = (noConv.match(/2027/g) || []).length;
   if (stale2027) missing.push(`stale 2027 handover date (${stale2027}x)`);
-  const handover2028 = (current.match(/2028/g) || []).length;
+  const handover2028 = (noConv.match(/2028/g) || []).length;
   if (handover2028 !== 6) missing.push(`2028 handover dates (${handover2028} of 6)`);
   // Since 2026-11-29 the quarter is Q4. No trace of the old Q1 wording may survive.
-  const staleQ1 = (current.match(/Q1 2028|early 2028|first quarter of 2028/g) || []).length;
+  const staleQ1 = (noConv.match(/Q1 2028|early 2028|first quarter of 2028/g) || []).length;
   if (staleQ1) missing.push(`stale Q1 2028 handover wording (${staleQ1}x)`);
-  const q4 = (current.match(/Q4 2028|late 2028|fourth quarter of 2028/g) || []).length;
+  const q4 = (noConv.match(/Q4 2028|late 2028|fourth quarter of 2028/g) || []).length;
   if (q4 !== 6) missing.push(`Q4 2028 handover wording (${q4} of 6)`);
 
   // The calculator's wrapper. Two <title> elements in one document is the tell.

@@ -220,7 +220,7 @@ ${COPY.sections.map((sec) => `        <li><a href="#${slug(sec.h2)}">${sec.h2}</
     </nav>`;
 
 const ACTIONS = `<div class="${MARK}-actions">
-      <a class="${MARK}-btn ${MARK}-btn-primary" href="${BROCHURE_URL}" target="_blank" rel="noopener">Download Brochure</a>
+      <a class="${MARK}-btn ${MARK}-btn-primary" href="${BROCHURE_URL}" target="_blank" rel="noopener">Get the brochure on WhatsApp</a>
       <a class="${MARK}-btn ${MARK}-btn-secondary" href="${BOOKING_URL}" target="_blank" rel="noopener">Book Discovery Call</a>
     </div>`;
 

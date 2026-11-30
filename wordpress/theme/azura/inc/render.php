@@ -60,6 +60,23 @@ add_filter( 'render_block', function ( $html, $block ) {
 				$attrs['alt'] = $alt;
 			}
 		}
+		// Front end only: hand below-the-fold photos to the bundled scroll loader (same as the static site),
+		// so they load when they come near the screen instead of competing with the hero photo.
+		if ( 'lazy' === ( $attrs['loading'] ?? '' ) && ! is_admin() && ! wp_is_json_request() && ! empty( $attrs['src'] ) ) {
+			$plain = '<img' . az_attrs( $attrs ) . '>';
+			$w     = (int) ( $attrs['width'] ?? 0 );
+			$h     = (int) ( $attrs['height'] ?? 0 );
+			foreach ( array( 'src', 'srcset', 'sizes' ) as $k ) {
+				if ( isset( $attrs[ $k ] ) ) {
+					$attrs[ 'data-lazy-' . $k ] = $attrs[ $k ];
+					unset( $attrs[ $k ] );
+				}
+			}
+			unset( $attrs['loading'] );
+			$attrs['src']   = "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20" . max( 1, $w ) . '%20' . max( 1, $h ) . "'%3E%3C/svg%3E";
+			$attrs['class'] = trim( ( $attrs['class'] ?? '' ) . ' rocket-lazyload' );
+			return '<img' . az_attrs( $attrs ) . '><noscript>' . $plain . '</noscript>';
+		}
 		return '<img' . az_attrs( $attrs ) . '>';
 	}
 	$inner = az_unwrap( $html );

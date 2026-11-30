@@ -48,7 +48,7 @@ WHITE = (255, 255, 255)
 
 WORDMARK = os.path.join(ROOT, "public", "wp-content", "uploads", "2025", "02",
                         "Azura_White_Logo_2__No_Background_.png")
-HERO = os.path.join(ROOT, "public", "assets", "images", "azura-hero-poster.jpg")
+HERO = os.path.join(ROOT, "static-assets", "images", "azura-hero-poster-master.jpg")  # full-quality master; the served poster is compressed
 # The latin subset of Josefin Sans the site already ships. Picked by cmap
 # coverage, not by filename: the other five subsets carry no basic-latin glyphs
 # and render the line as blank advance widths without raising anything.
