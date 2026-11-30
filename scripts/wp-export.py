@@ -188,6 +188,9 @@ for p in PAGES:
     fp = os.path.join(OUT, p, 'index.html')
     with open(fp, encoding='utf-8') as page_file:
         original = page_file.read()
+    # An export from the performance plugin already includes the responsive markup and its assets.
+    if 'name="azura-performance"' in original:
+        continue
     optimized = prepare_heroes(OUT, p, original)
     if optimized != original:
         with open(fp, 'w', encoding='utf-8') as page_file:
@@ -208,6 +211,9 @@ for p in PAGES:
     if GA4 not in t: errors.append(f'{name}: GA4 missing')
     if 'wa.me' not in t: errors.append(f'{name}: WhatsApp link missing')
     if name in ('home', 'early-bird/') and 'azura-phone-photos' not in t: errors.append(f'{name}: phone photo missing')
+    for path in sorted(paths_in(t)):
+        if path.startswith('/wp-content/plugins/azura-performance/') and not os.path.isfile(os.path.join(OUT, path.lstrip('/'))):
+            errors.append(f'{name}: performance asset missing: {path}')
 for c in ['CNAME', 'robots.txt', 'sitemap.xml', '.nojekyll']:
     if not os.path.exists(os.path.join(OUT, c)): errors.append(f'{c} missing')
 if open(os.path.join(OUT, 'CNAME')).read().strip() != 'azuralivingbali.com': errors.append('CNAME wrong')
