@@ -151,6 +151,7 @@ html body.home.page-id-4371 .elementor-4371 .elementor-element.elementor-element
   .azura-invest-conv-proof span+span::before{content:none}
   .azura-invest-conv-sticky{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9990;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(44,44,44,.97);transform:translateY(110%);transition:transform .3s ease}
   .azura-invest-conv-sticky.is-on{transform:none}
+  html.az-sticky-on .chaty{display:none!important}
   .azura-invest-conv-sticky a{flex:1;min-height:46px;font-size:15px;padding:10px 12px}
   html.az-sticky-on body{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}
   /* Scroll lines fix (30.11.2026): Elementor animated container borders from 3px to 0 while scrolling; borders now change instantly. */
