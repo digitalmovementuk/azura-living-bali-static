@@ -5,7 +5,7 @@ usage: python3 scripts/wp-export.py [--capture assets.json] [--out wordpress/exp
 
 1. Starts from a copy of public/ so every address that works today keeps working
    (CNAME, robots.txt, sitemap.xml, Google verification file, favicons, old assets).
-2. Fetches the three WordPress pages (home, early-bird, bali-property-investment) fresh.
+2. Fetches the published WordPress pages (home and bali-property-investment) fresh.
 3. Downloads every same-host file the pages use: found in the HTML/CSS, plus the list
    recorded by scripts/wp-export-capture.cjs (files a real browser only asks for at runtime).
 4. Rewrites the staging address to https://azuralivingbali.com and strips the WordPress-only
@@ -14,14 +14,20 @@ usage: python3 scripts/wp-export.py [--capture assets.json] [--out wordpress/exp
 6. Gates: handover dates (Q4 2028), analytics, no staging address, no noindex.
 """
 import json, os, re, shutil, subprocess, sys, time, urllib.request, urllib.parse
+from html import unescape
 
 from wp_export_heroes import prepare_heroes
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STAGING = 'https://happy-lemonchiffon-kudu-60.hostingersite.com'
 LIVE = 'https://azuralivingbali.com'
-PAGES = ['', 'early-bird/', 'bali-property-investment/']
+PAGES = ['', 'bali-property-investment/']
 GA4 = 'G-Q8P7PZWE38'
+RETIRED_COPY = re.compile(
+    r'\bfully[\s\-–—]+furnished\b|\bearly[\s\-–—]+(?:bird(?!-bali-villa)|investor)\b'
+    r'|\$(?:69,000|391,000)\b',
+    re.I,
+)
 
 args = sys.argv[1:]
 def opt(name, default):
@@ -210,7 +216,11 @@ for p in PAGES:
     if re.search(r'noindex', t, re.I): errors.append(f'{name}: noindex left')
     if GA4 not in t: errors.append(f'{name}: GA4 missing')
     if 'wa.me' not in t: errors.append(f'{name}: WhatsApp link missing')
-    if name in ('home', 'early-bird/') and 'azura-phone-photos' not in t: errors.append(f'{name}: phone photo missing')
+    if name == 'home' and 'azura-phone-photos' not in t: errors.append(f'{name}: phone photo missing')
+    if RETIRED_COPY.search(re.sub(r'<[^>]*>', ' ', unescape(t))) or re.search(
+        r"""(?:href|content)=['"][^'"]*/early-bird(?:[/#?]|['"])""", t, re.I
+    ):
+        errors.append(f'{name}: retired offer or furnishing claim found')
     for path in sorted(paths_in(t)):
         if path.startswith('/wp-content/plugins/azura-performance/') and not os.path.isfile(os.path.join(OUT, path.lstrip('/'))):
             errors.append(f'{name}: performance asset missing: {path}')

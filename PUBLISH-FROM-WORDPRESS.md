@@ -1,6 +1,6 @@
 # Publish from WordPress — azuralivingbali.com
 
-Version 1.0 · 30.11.2026
+Version 1.1 · 01.12.2026
 
 ## What this is
 
@@ -44,9 +44,10 @@ Fixed rollback points:
 
 ## Keep in mind
 
-- The pages are home, `/early-bird/` and `/bali-property-investment/`. For a new page, add its address to `PAGES` in `scripts/wp-export.py` and to the capture line in `scripts/deploy-wp.sh`, and add it to `public/sitemap.xml`.
+- The published pages are home and `/bali-property-investment/`. The old offer URL redirects to home from `public/early-bird/index.html`. For a new page, update `PAGES` in `scripts/wp-export.py`, the capture line in `scripts/deploy-wp.sh` and `public/sitemap.xml`.
 - WordPress stays hidden from Google. Never remove that setting there.
 - Forms and the booking calendar come from GoHighLevel and work on the copy unchanged. WordPress-only features do not work on the copy: comments, WordPress search, WordPress forms.
 
 ## Changelog
+- 1.1 (01.12.2026): retired the old offer page from the WordPress export.
 - 1.0 (30.11.2026): first version.

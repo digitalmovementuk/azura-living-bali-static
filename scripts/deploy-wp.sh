@@ -14,7 +14,7 @@ WP="https://happy-lemonchiffon-kudu-60.hostingersite.com/"
 CAP="$(mktemp -t azura-capture).json"
 WT="$(mktemp -d)"
 
-node scripts/wp-export-capture.cjs "$WP" "$CAP" "" early-bird/ bali-property-investment/
+node scripts/wp-export-capture.cjs "$WP" "$CAP" "" bali-property-investment/
 python3 scripts/wp-export.py --capture "$CAP"
 rm -f "$CAP"
 

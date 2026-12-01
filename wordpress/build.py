@@ -14,8 +14,7 @@ from bs4 import BeautifulSoup, Comment, NavigableString, Tag, Doctype, Declarati
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAGES = [  # slug, source file (relative to public/), order
     ("home", "index.html", 0),
-    ("early-bird", "early-bird/index.html", 1),
-    ("bali-property-investment", "bali-property-investment/index.html", 2),
+    ("bali-property-investment", "bali-property-investment/index.html", 1),
 ]
 ROOT_FILES = ["favicon.ico", "site.webmanifest", "google57d4d69de2ed0bd4.html"]
 ROOT_DIRS = ["assets", "recovery"]

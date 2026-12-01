@@ -219,7 +219,7 @@ const CONV_JS = `<script id="azura-invest-conv-js">
 // ---------------------------------------------------------------------------
 // Home page blocks
 // ---------------------------------------------------------------------------
-const PROOF = `<div class="azura-invest-conv azura-invest-conv-proof" role="note"><span>From USD 460,000</span><span>Fully furnished, fully managed</span><span>Leasehold up to 80 years</span><span>Handover Q4 2028</span></div>${END}`;
+const PROOF = `<div class="azura-invest-conv azura-invest-conv-proof" role="note"><span>From USD 460,000</span><span>Fully managed</span><span>Leasehold up to 80 years</span><span>Handover Q4 2028</span></div>${END}`;
 
 const SAFE = `<div class="azura-invest-conv azura-invest-conv-band azura-invest-conv-safe" id="azura-invest-safe"><div class="azura-invest-conv-inner">
 <h2 class="azura-invest-conv-h">Safe investment routes in Bali</h2>
