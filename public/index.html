@@ -2690,11 +2690,10 @@ WE ARE ONLINE
                 ></div>
               </div>
             </div>
-            <div
+            <a
               id="whatsappBtn"
               class="mt-6 px-6 py-3 rounded-full bg-amber-400 text-black font-semibold hover:text-white transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              Receive Investment Details
+             href="https://calendar.app.google/QbmsJvrpmma7gYuN8" target="_blank" rel="noopener">Book a discovery call
               <img alt="" width="24" height="24" decoding="async"
                 src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3C/svg%3E"
                 class="text-xl font-bold"
@@ -2702,7 +2701,7 @@ WE ARE ONLINE
                 src="/wp-content/uploads/2025/08/move-right-black.svg"
                 class="text-xl font-bold"
               /></noscript>
-            </div>
+            </a>
           </div>
         </div>
       </div>
@@ -2813,7 +2812,6 @@ WE ARE ONLINE
       const rentDisp = document.getElementById("rentDisp");
       const roiDisp = document.getElementById("roiDisp");
       const roiPct = document.getElementById("roiPct");
-      const whatsappBtn = document.getElementById("whatsappBtn");
 
       const summaryBar = document.getElementById("summary-bar");
       const summaryRoi = document.getElementById("summary-roi");
@@ -2892,22 +2890,6 @@ WE ARE ONLINE
 
         ccyLabels.forEach((el) => (el.textContent = currency));
 
-        // whatsapp
-        const msg = `Hi, I just calculated my ROI with Azura Boutique Villas.
-My projected annual ROI is ${fmtMoney(
-          roiDispVal,
-          currency
-        )} and my ROI percentage is ${roiPctVal.toFixed(1)}%.
-I’m interested in hearing more about the villas and the investment process.`;
-        whatsappBtn.onclick = () =>
-          //   window.open(
-          //     `https://wa.me/6282322846087?text=${encodeURIComponent(msg)}`,
-          //     "_blank"
-          //   );
-          window.open(
-            "https://calendar.app.google/QbmsJvrpmma7gYuN8",
-            "_blank"
-          );
       }
 
       // // Show/hide summary bar on scroll

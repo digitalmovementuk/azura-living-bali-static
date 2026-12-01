@@ -19,4 +19,24 @@ def update(html):
     html = html.replace('<p>' + EMAIL + '</p>', '<p>WhatsApp Azura</p>')
     html = re.sub(r'(<a\b[^>]*\bhref=)"#"(?=[^>]*>(?:\s|<[^>]*>)*\s*Book a Call\b)',
                   lambda m: m[1] + '"' + BOOKING + '"', html, flags=re.I)
+    # The calculator action needs a destination even before its script starts.
+    html, replaced = re.subn(
+        r'<div(?P<attrs>[^>]*\bid="whatsappBtn"[^>]*)>\s*Receive Investment Details(?P<icon>.*?)</div>',
+        lambda m: (
+            f'<a{m["attrs"]} href="{BOOKING}" target="_blank" rel="noopener">'
+            f'Book a discovery call{m["icon"]}</a>'
+        ),
+        html,
+        count=1,
+        flags=re.S,
+    )
+    if replaced:
+        html = re.sub(r'^[ \t]*const whatsappBtn = document\.getElementById\("whatsappBtn"\);\n', '', html, flags=re.M)
+        html = re.sub(
+            r'^[ \t]*// whatsapp\n[ \t]*const msg = \x60Hi, I just calculated my ROI.*?whatsappBtn\.onclick = \(\) =>.*?window\.open\(\s*"'
+            + re.escape(BOOKING) + r'",\s*"_blank"\s*\);\n',
+            '',
+            html,
+            flags=re.M | re.S,
+        )
     return html
