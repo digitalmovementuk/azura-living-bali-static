@@ -466,189 +466,8 @@ body.home.page-id-4371 .elementor-button:active { transform: scale(.985); }
   .azura-founder-sound { top: 72px; right: 12px; }
 }
 </style>
-<script defer src="/wp-content/themes/azura/m/wp-content/cache/min/1/gh/studio-freight/lenis@0.2.28/bundled/lenis.js"></script>
-<script id="azura-runtime-polish">
-document.addEventListener('DOMContentLoaded', function () {
-  document.querySelectorAll('.elementor-invisible').forEach(function (node) { node.classList.remove('elementor-invisible'); });
-  document.querySelectorAll('[data-settings*="motion_fx_"]').forEach(function (node) {
-    try {
-      var settings = JSON.parse(node.getAttribute('data-settings') || '{}');
-      Object.keys(settings).forEach(function (key) { if (key.indexOf('motion_fx_') === 0) delete settings[key]; });
-      node.setAttribute('data-settings', JSON.stringify(settings));
-    } catch (error) {}
-  });
 
-  var video = document.querySelector('[data-azura-hero-video]');
-  if (video) {
-    var reducedHeroMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedHeroMotion) {
-      video.pause();
-      video.removeAttribute('autoplay');
-    } else {
-      var frameWatchStarted = false;
-      var revealVideo = function () {
-        if (video.classList.contains('azura-video-ready')) return;
-        requestAnimationFrame(function () { video.classList.add('azura-video-ready'); });
-      };
-      var waitForStableFrame = function () {
-        if (frameWatchStarted) return;
-        frameWatchStarted = true;
-        if (video.requestVideoFrameCallback) {
-          var decodedFrames = 0;
-          var onVideoFrame = function () {
-            decodedFrames += 1;
-            if (decodedFrames >= 2) revealVideo();
-            else video.requestVideoFrameCallback(onVideoFrame);
-          };
-          video.requestVideoFrameCallback(onVideoFrame);
-        } else {
-          requestAnimationFrame(function () { requestAnimationFrame(revealVideo); });
-        }
-      };
-      video.addEventListener('canplay', waitForStableFrame, { once: true });
-      if (video.readyState >= 3) waitForStableFrame();
-      video.muted = true;
-      var ensurePlayback = function () {
-        if (document.visibilityState !== 'visible') return;
-        var playback = video.play();
-        if (playback && playback.catch) playback.catch(function () {});
-      };
-      ensurePlayback();
-      document.addEventListener('visibilitychange', ensurePlayback);
-    }
-  }
 
-  var founderVideo = document.querySelector('[data-azura-founder-video]');
-  var founderSound = document.querySelector('[data-azura-founder-sound]');
-  if (founderVideo) {
-    var reducedFounderMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    founderVideo.muted = true;
-    founderVideo.defaultMuted = true;
-    founderVideo.playsInline = true;
-
-    var setFounderSoundLabel = function () {
-      if (!founderSound) return;
-      var label = founderVideo.muted ? (reducedFounderMotion ? 'Play with sound' : 'Turn sound on') : 'Turn sound off';
-      founderSound.querySelector('span').textContent = label;
-      founderSound.setAttribute('aria-label', label);
-      founderSound.setAttribute('aria-pressed', founderVideo.muted ? 'false' : 'true');
-    };
-
-    if (!reducedFounderMotion) {
-      var updateFounderPlayback = function () {
-        var rect = founderVideo.getBoundingClientRect();
-        var nearViewport = rect.top < window.innerHeight + 220 && rect.bottom > -220;
-        if (nearViewport && founderVideo.paused && !founderVideo.ended) {
-          var playback = founderVideo.play();
-          if (playback && playback.catch) playback.catch(function () {});
-        }
-      };
-      if ('IntersectionObserver' in window) {
-        var founderObserver = new IntersectionObserver(updateFounderPlayback, { rootMargin: '220px 0px', threshold: 0.01 });
-        founderObserver.observe(founderVideo);
-      }
-      var founderFramePending = false;
-      var queueFounderPlaybackCheck = function () {
-        if (founderFramePending) return;
-        founderFramePending = true;
-        requestAnimationFrame(function () {
-          founderFramePending = false;
-          updateFounderPlayback();
-        });
-      };
-      window.addEventListener('scroll', queueFounderPlaybackCheck, { passive: true });
-      window.addEventListener('resize', queueFounderPlaybackCheck, { passive: true });
-      requestAnimationFrame(updateFounderPlayback);
-    }
-
-    if (founderSound) {
-      founderSound.addEventListener('click', function (event) {
-        event.stopPropagation();
-        if (founderVideo.ended) founderVideo.currentTime = 0;
-        if (founderVideo.muted) {
-          founderVideo.removeAttribute('muted');
-          founderVideo.defaultMuted = false;
-          founderVideo.muted = false;
-          founderVideo.volume = 1;
-        } else {
-          founderVideo.muted = true;
-        }
-        if (!founderVideo.paused && founderVideo.muted) {
-          setFounderSoundLabel();
-          return;
-        }
-        var playback = founderVideo.play();
-        if (playback && playback.catch) playback.catch(function () {});
-        setFounderSoundLabel();
-      }, { isRocket: true });
-      founderVideo.addEventListener('volumechange', setFounderSoundLabel);
-      setFounderSoundLabel();
-    }
-  }
-
-  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var menuToggle = document.getElementById('menu-toggle');
-  var menuButton = document.querySelector('.menu-wrapper .hamburger');
-  var menuPopup = document.getElementById('azura-primary-menu');
-  var menuBackdrop = document.querySelector('[data-menu-close]');
-  if (menuToggle && menuButton && menuPopup) {
-    var firstMenuLink = menuPopup.querySelector('.menu-link');
-    var syncMenuState = function (moveFocus) {
-      var isOpen = menuToggle.checked;
-      menuButton.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-      menuButton.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
-      menuPopup.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
-      document.documentElement.classList.toggle('azura-menu-open', isOpen);
-      if (isOpen && moveFocus && firstMenuLink) window.setTimeout(function () { firstMenuLink.focus({ preventScroll: true }); }, 180);
-    };
-    var closeMenu = function (returnFocus) {
-      menuToggle.checked = false;
-      syncMenuState(false);
-      if (returnFocus) menuButton.focus({ preventScroll: true });
-    };
-    menuButton.addEventListener('click', function (event) { event.preventDefault(); event.stopPropagation(); menuToggle.checked = !menuToggle.checked; syncMenuState(menuToggle.checked); }, { isRocket: true });
-    menuButton.addEventListener('keydown', function (event) {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault(); event.stopPropagation(); menuToggle.checked = !menuToggle.checked; syncMenuState(menuToggle.checked);
-    }, { isRocket: true });
-    menuToggle.addEventListener('change', function () { syncMenuState(menuToggle.checked); }, { isRocket: true });
-    if (menuBackdrop) menuBackdrop.addEventListener('click', function (event) { event.preventDefault(); event.stopPropagation(); closeMenu(true); }, { isRocket: true });
-    document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && menuToggle.checked) closeMenu(true); }, { isRocket: true });
-    menuPopup.querySelectorAll('.scroll-link').forEach(function (link) {
-      link.addEventListener('click', function (event) {
-        event.preventDefault(); event.stopImmediatePropagation();
-        var targetKey = link.getAttribute('data-target'); var targets = document.querySelectorAll('.scroll-target-' + targetKey); var target = null;
-        targets.forEach(function (candidate) { var style = window.getComputedStyle(candidate); if (style.display !== 'none' && candidate.getClientRects().length) target = candidate; });
-        closeMenu(false); if (!target) return;
-        window.requestAnimationFrame(function () {
-          if (window.azuraLenis && typeof window.azuraLenis.scrollTo === 'function') window.azuraLenis.scrollTo(target, { offset: -72, duration: 1.05 });
-          else window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 72, behavior: reducedMotion ? 'auto' : 'smooth' });
-        });
-      }, { isRocket: true });
-    });
-    menuPopup.querySelectorAll('.contact-button, .menu-whatsapp').forEach(function (link) { link.addEventListener('click', function (event) { event.stopPropagation(); }, { isRocket: true }); });
-    syncMenuState(false);
-  }
-  var finePointer = window.matchMedia('(pointer: fine)').matches;
-  if (!reducedMotion && finePointer && window.Lenis) {
-    var lenis = new Lenis({
-      duration: 0.6,
-      easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); },
-      direction: 'vertical',
-      gestureDirection: 'vertical',
-      smooth: true,
-      smoothTouch: false,
-      mouseMultiplier: 1.9,
-      touchMultiplier: 2,
-      infinite: false
-    });
-    document.documentElement.classList.add('azura-lenis-active');
-    window.azuraLenis = lenis;
-    var raf = function (time) { lenis.raf(time); requestAnimationFrame(raf); };
-    requestAnimationFrame(raf);
-  }
-}, { once: true, isRocket: true });
-</script>
 <link rel="stylesheet" id="azura-invest-css" href="/assets/css/azura-invest.css?v=f502fe5c">
 <style id="azura-invest-conv-css">
 :root{--az-cream:#f5efe6;--az-dark:#2C2C2C;--az-gold:#D1A30A}
@@ -771,9 +590,6 @@ body .elementor-element.elementor-element-83f1007.elementor-invisible,body .azur
       else{var chk=function(){set(scrollY>innerHeight*0.8);};addEventListener('scroll',chk,{passive:true});chk();}
     }
   }
-  // Speed fix (30.11.2026): the 2.2 MB hero film starts after the page has loaded; the poster shows until then.
-  var startHero=function(){var hv=document.querySelector('video[data-azura-hero-video][data-src]');if(!hv)return;hv.src=hv.getAttribute('data-src');hv.removeAttribute('data-src');var pr=hv.play&&hv.play();if(pr&&pr.catch)pr.catch(function(){});};
-  if(document.readyState==='complete')setTimeout(startHero,300);else addEventListener('load',function(){setTimeout(startHero,300);});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
 })();
 </script>
@@ -782,6 +598,7 @@ body .elementor-element.elementor-element-83f1007.elementor-invisible,body .azur
 <link rel='stylesheet' id='wp-block-paragraph-css' href='https://azuralivingbali.com/wp-includes/blocks/paragraph/style.min.css?ver=7.1.5' media='all' />
 <link rel='stylesheet' id='wp-block-group-css' href='https://azuralivingbali.com/wp-includes/blocks/group/style.min.css?ver=7.1.5' media='all' />
 
+<link rel="stylesheet" href="/assets/css/azura-motion.css"><script defer src="/assets/js/azura-motion.js"></script>
 </head>
 <body class="home wp-singular page-template page-template-elementor_header_footer page page-id-4371 page-child parent-pageid-3131 wp-custom-logo wp-embed-responsive wp-theme-generatepress right-sidebar nav-float-right separate-containers header-aligned-left dropdown-hover elementor-default elementor-template-full-width elementor-kit-8 elementor-page elementor-page-4371 full-width-content" itemtype="https://schema.org/WebPage" itemscope>
 <a class="screen-reader-text skip-link" href="#content" title="Skip to content">Skip to content</a>
@@ -1043,42 +860,7 @@ html.azura-menu-open,html.azura-menu-open body{overflow:hidden!important;overscr
 
 <button type="button" class="menu-backdrop" aria-label="Close navigation menu" data-menu-close=""></button></div>
 
-<script type="rocketlazyloadscript">
-document.addEventListener('DOMContentLoaded', function () {
-  document.querySelectorAll('.scroll-link').forEach(link => {
-    link.addEventListener('click', function(e) {
-      e.preventDefault();
-      const targetKey = this.getAttribute('data-target');
-
-      // Match by class instead of data-scroll
-      const allTargets = document.querySelectorAll('.scroll-target-' + targetKey);
-
-      let target = null;
-      allTargets.forEach(el => {
-        const style = window.getComputedStyle(el);
-        if (style.display !== 'none' && el.offsetParent !== null) {
-          target = el;
-        }
-      });
-
-      if (target) {
-        const headerOffset = 80;
-        const elementPosition = target.getBoundingClientRect().top + window.scrollY;
-        const offsetPosition = elementPosition - headerOffset;
-
-        window.scrollTo({
-          top: offsetPosition,
-          behavior: 'smooth'
-        });
-
-        const toggle = document.getElementById('menu-toggle');
-        if (toggle) toggle.checked = false;
-      }
-    });
-  });
-});
-
-</script></div></div>
+</div></div>
 
 <div class="elementor-element elementor-element-b92627b elementor-hidden-desktop elementor-hidden-tablet elementor-hidden-mobile elementor-widget elementor-widget-html" data-id="b92627b" data-element_type="widget" data-e-type="widget" data-widget_type="html.default"><div class="elementor-widget-container"></div></div></div>
 
@@ -1248,48 +1030,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <p class="azura-invest-note wp-block-paragraph">This page explains how foreign ownership works in Indonesia in general terms. It is not legal or tax advice. Take independent advice from an Indonesian lawyer, a tax adviser and a notaris/PPAT before you sign anything or transfer any money.</p></div></article></main>
 
-<div class="site-footer"><footer data-elementor-type="footer" data-elementor-id="4223" class="elementor elementor-4223 elementor-location-footer" data-elementor-post-type="elementor_library"><div class="elementor-element elementor-element-8f851bb footer-container e-flex e-con-boxed e-con e-parent" data-id="8f851bb" data-element_type="container" data-e-type="container" id="book" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}"><div data-rocket-location-hash="78b6d3be1d9ded5faabcdf5861053621" class="e-con-inner"><div class="elementor-element elementor-element-58e207b e-con-full e-flex e-con e-child" data-id="58e207b" data-element_type="container" data-e-type="container"><div class="elementor-element elementor-element-eaab815 elementor-hidden-desktop elementor-hidden-tablet elementor-widget elementor-widget-html" data-id="eaab815" data-element_type="widget" data-e-type="widget" data-widget_type="html.default"><div class="elementor-widget-container"><iframe class="bg-frame" data-lazy-src="/recovery/silk/" data-rocket-lazyload="fitvidscompatible" loading="lazy" src="about:blank" style="height:60vh; width: 100%" title="Silk Background">
-</iframe><noscript><iframe loading="lazy" class="bg-frame" src="/recovery/silk/" style="height:60vh; width: 100%" title="Silk Background">
-</iframe></noscript></div></div>
-
-<div class="elementor-element elementor-element-8c39d38 elementor-hidden-tablet elementor-hidden-mobile elementor-widget elementor-widget-html" data-id="8c39d38" data-element_type="widget" data-e-type="widget" data-widget_type="html.default"><div class="elementor-widget-container"><iframe class="bg-frame" data-lazy-src="/recovery/silk/" data-rocket-lazyload="fitvidscompatible" loading="lazy" src="about:blank" style="height:70vh; width: 100%" title="Silk Background">
-</iframe><noscript><iframe loading="lazy" class="bg-frame" src="/recovery/silk/" style="height:70vh; width: 100%" title="Silk Background">
-</iframe></noscript></div></div></div>
-
-<div class="azura-invest-conv azura-invest-conv-cta" style="background:var(--az-dark)"><a class="azura-invest-conv-btn azura-invest-conv-btn--gold" href="https://wa.me/6282322846087?text=Hi%2C%20I%20have%20a%20question%20about%20Azura%20Living%20Bali." rel="noopener" target="_blank">WhatsApp us</a><span class="azura-invest-conv-reply" style="color:#f5efe6">Usually replies within a day</span></div>
-
-<div class="elementor-element elementor-element-466b779 e-con-full e-flex e-con e-child" data-id="466b779" data-element_type="container" data-e-type="container"><div class="elementor-element elementor-element-001fe17 e-con-full e-flex e-con e-child" data-id="001fe17" data-element_type="container" data-e-type="container"><div class="elementor-element elementor-element-2a31e61 elementor-widget__width-inherit elementor-widget-tablet__width-initial elementor-widget elementor-widget-text-editor" data-id="2a31e61" data-element_type="widget" data-e-type="widget" id="footer-landing-main" data-settings="{&quot;motion_fx_motion_fx_scrolling&quot;:&quot;yes&quot;,&quot;_animation_mobile&quot;:&quot;none&quot;,&quot;motion_fx_opacity_effect&quot;:&quot;yes&quot;,&quot;motion_fx_opacity_range&quot;:{&quot;unit&quot;:&quot;%&quot;,&quot;size&quot;:&quot;&quot;,&quot;sizes&quot;:{&quot;start&quot;:20,&quot;end&quot;:45}},&quot;motion_fx_scale_effect&quot;:&quot;yes&quot;,&quot;motion_fx_scale_speed&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:1,&quot;sizes&quot;:[]},&quot;motion_fx_scale_range&quot;:{&quot;unit&quot;:&quot;%&quot;,&quot;size&quot;:&quot;&quot;,&quot;sizes&quot;:{&quot;start&quot;:25,&quot;end&quot;:50}},&quot;motion_fx_opacity_direction&quot;:&quot;out-in&quot;,&quot;motion_fx_opacity_level&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:10,&quot;sizes&quot;:[]},&quot;motion_fx_scale_direction&quot;:&quot;out-in&quot;,&quot;motion_fx_devices&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;]}" data-widget_type="text-editor.default"><div class="elementor-widget-container">Book a Discovery Call</div></div>
-
-<div class="elementor-element elementor-element-5fde517 elementor-widget__width-inherit elementor-widget-tablet__width-initial elementor-widget elementor-widget-text-editor" data-id="5fde517" data-element_type="widget" data-e-type="widget" id="footer-landing-ads" data-settings="{&quot;motion_fx_motion_fx_scrolling&quot;:&quot;yes&quot;,&quot;_animation_mobile&quot;:&quot;none&quot;,&quot;motion_fx_opacity_effect&quot;:&quot;yes&quot;,&quot;motion_fx_opacity_range&quot;:{&quot;unit&quot;:&quot;%&quot;,&quot;size&quot;:&quot;&quot;,&quot;sizes&quot;:{&quot;start&quot;:20,&quot;end&quot;:45}},&quot;motion_fx_scale_effect&quot;:&quot;yes&quot;,&quot;motion_fx_scale_speed&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:1,&quot;sizes&quot;:[]},&quot;motion_fx_scale_range&quot;:{&quot;unit&quot;:&quot;%&quot;,&quot;size&quot;:&quot;&quot;,&quot;sizes&quot;:{&quot;start&quot;:25,&quot;end&quot;:50}},&quot;motion_fx_opacity_direction&quot;:&quot;out-in&quot;,&quot;motion_fx_opacity_level&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:10,&quot;sizes&quot;:[]},&quot;motion_fx_scale_direction&quot;:&quot;out-in&quot;,&quot;motion_fx_devices&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;]}" data-widget_type="text-editor.default"><div class="elementor-widget-container">High<span class="montserrat-text">–</span>ROI Villas in Bali <br class="spc"/>Request Full Details Now</div></div>
-
-<div class="elementor-element elementor-element-c7e7061 elementor-widget elementor-widget-html" data-id="c7e7061" data-element_type="widget" data-e-type="widget" data-widget_type="html.default"><div class="elementor-widget-container"><script type="rocketlazyloadscript">
-document.addEventListener("DOMContentLoaded", function() {
-  // Get current path
-  const path = window.location.pathname;
-
-  // Get the elements
-  const footerAds = document.getElementById("footer-landing-ads");
-  const footerMain = document.getElementById("footer-landing-main");
-  
-  console.log(path)
-
-  if (path.includes("landing-page")) {
-    // Show ads footer, hide main footer
-    if (footerAds) footerAds.style.display = "block";
-    if (footerMain) footerMain.style.display = "none";
-  } else {
-    // Show main footer, hide ads footer
-    if (footerAds) footerAds.style.display = "none";
-    if (footerMain) footerMain.style.display = "block";
-  }
-});
-</script></div></div></div>
-
-<div class="elementor-element elementor-element-572e342 elementor-widget__width-initial elementor-widget-tablet__width-initial elementor-widget elementor-widget-text-editor" data-id="572e342" data-element_type="widget" data-e-type="widget" data-widget_type="text-editor.default"><div class="elementor-widget-container"><div>Limited availability. <br class="s"/> 10 of 12 villas left.</div></div></div>
-
-<div class="elementor-element elementor-element-ebcd983 footer-button elementor-widget-mobile__width-inherit elementor-hidden-desktop elementor-hidden-tablet elementor-hidden-mobile elementor-widget elementor-widget-button" data-id="ebcd983" data-element_type="widget" data-e-type="widget" data-widget_type="button.default"><div class="elementor-widget-container"><div class="elementor-button-wrapper"><a class="elementor-button elementor-button-link elementor-size-sm" href="https://calendar.app.google/QbmsJvrpmma7gYuN8" id="footer-form-button" rel="nofollow noopener" target="_blank"> <span class="elementor-button-content-wrapper"> <span class="elementor-button-text">Book an Appointment</span> </span> </a></div></div></div>
-
-<div class="elementor-element elementor-element-9a20093 footer-button elementor-widget-mobile__width-initial elementor-mobile-align-center elementor-hidden-desktop elementor-hidden-tablet elementor-hidden-mobile elementor-widget elementor-widget-button" data-id="9a20093" data-element_type="widget" data-e-type="widget" data-widget_type="button.default"><div class="elementor-widget-container"><div class="elementor-button-wrapper"><a class="elementor-button elementor-button-link elementor-size-sm" href="https://calendar.app.google/QbmsJvrpmma7gYuN8" id="footer-form-button" rel="nofollow noopener" target="_blank"> <span class="elementor-button-content-wrapper"> <span class="elementor-button-text">Apply Now</span> </span> </a></div></div></div></div></div></div>
+<div class="site-footer"><footer data-elementor-type="footer" data-elementor-id="4223" class="elementor elementor-4223 elementor-location-footer" data-elementor-post-type="elementor_library"><div class="elementor-element elementor-element-8f851bb footer-container e-flex e-con-boxed e-con e-parent" data-id="8f851bb" data-element_type="container" data-e-type="container" id="book" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}"><div class="azura-footer-body">
+  <h2>Book a Discovery Call</h2>
+  <p>10 of 12 villas available.</p>
+  <div class="azura-footer-actions">
+    <a class="azura-footer-primary" href="https://calendar.app.google/QbmsJvrpmma7gYuN8" target="_blank" rel="noopener">Choose a time with Ayham</a>
+    <a class="azura-footer-secondary" href="https://wa.me/6282322846087" target="_blank" rel="noopener">WhatsApp Azura</a>
+  </div>
+</div></div>
 
 <div class="elementor-element elementor-element-d1c542e pad-sml e-flex e-con-boxed e-con e-parent" data-id="d1c542e" data-element_type="container" data-e-type="container" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}"><div class="e-con-inner"><div class="elementor-element elementor-element-fbab9ff elementor-widget elementor-widget-html" data-id="fbab9ff" data-element_type="widget" data-e-type="widget" data-widget_type="html.default"><div class="elementor-widget-container"><script type="rocketlazyloadscript">
 // document.addEventListener("DOMContentLoaded", function () {
@@ -1553,7 +1301,7 @@ const a=JSON.parse(document.getElementById("wp-emoji-settings").textContent),o=(
 if(typeof mutation.addedNodes[i].getElementsByClassName!=='function'){continue}
 images=mutation.addedNodes[i].getElementsByTagName('img');is_image=mutation.addedNodes[i].tagName=="IMG";iframes=mutation.addedNodes[i].getElementsByTagName('iframe');is_iframe=mutation.addedNodes[i].tagName=="IFRAME";rocket_lazy=mutation.addedNodes[i].getElementsByClassName('rocket-lazyload');image_count+=images.length;iframe_count+=iframes.length;rocketlazy_count+=rocket_lazy.length;if(is_image){image_count+=1}
 if(is_iframe){iframe_count+=1}}});if(image_count>0||iframe_count>0||rocketlazy_count>0){lazyLoadInstance.update()}});var b=document.getElementsByTagName("body")[0];var config={childList:!0,subtree:!0};observer.observe(b,config)}},!1)</script><script async="" data-no-minify="1" src="/wp-content/themes/azura/m/wp-content/plugins/wp-rocket/assets/js/lazyload/17.8.3/lazyload.min.js"></script>
-<script id="azura-menu-scroll-lock">(function(){var doc=document.documentElement,y=0,locked=false;function lock(){if(locked)return;y=window.pageYOffset||doc.scrollTop||0;locked=true;if(window.azuraLenis&&window.azuraLenis.stop)window.azuraLenis.stop();document.body.style.top=(-y)+"px";document.body.classList.add("azura-scroll-lock");}function unlock(){if(!locked)return;locked=false;document.body.classList.remove("azura-scroll-lock");document.body.style.top="";var sb=doc.style.scrollBehavior;doc.style.scrollBehavior="auto";window.scrollTo(0,y);doc.style.scrollBehavior=sb;if(window.azuraLenis&&window.azuraLenis.start){window.azuraLenis.start();if(window.azuraLenis.scrollTo)window.azuraLenis.scrollTo(y,{immediate:true});}}new MutationObserver(function(){doc.classList.contains("azura-menu-open")?lock():unlock();}).observe(doc,{attributes:true,attributeFilter:["class"]});})();</script>
-<script id="azura-invest-ui">(()=>{const b=document.body;const t=()=>b.classList.toggle('azura-scrolled',scrollY>40);addEventListener('scroll',t,{passive:true});t();const r=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;const go=(sel,after)=>document.addEventListener('click',(e)=>{const a=e.target.closest&&e.target.closest('a[href="'+sel+'"]');if(!a)return;const el=document.querySelector(sel);if(!el)return;e.preventDefault();e.stopPropagation();el.scrollIntoView({behavior:r()?'auto':'smooth',block:'center'});after(el);},true);go('#azura-invest-enquiry',(el)=>el.focus({preventScroll:true}));go('#founder-story-video',(v)=>{const p=v.play&&v.play();if(p&&p.catch)p.catch(()=>{});});})();</script>
+
+
 </body>
 </html>
