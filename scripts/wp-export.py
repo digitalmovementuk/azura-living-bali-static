@@ -17,6 +17,7 @@ import json, os, re, shutil, subprocess, sys, time, urllib.request, urllib.parse
 from html import unescape
 
 from wp_export_heroes import prepare_heroes
+from wp_export_motion import polish
 from azura_ctas import update as update_ctas
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -147,7 +148,7 @@ def speed(t, page):
     return t
 
 for p, t in html.items():
-    t = update_ctas(speed(clean(t), p))
+    t = polish(update_ctas(speed(clean(t), p)))
     dest = os.path.join(OUT, p, 'index.html')
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     open(dest, 'w', encoding='utf-8').write(t)

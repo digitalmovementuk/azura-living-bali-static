@@ -1,0 +1,180 @@
+:root {
+  --azura-header-clearance: 90px;
+  --azura-ease: cubic-bezier(.22,.68,.24,1);
+}
+#content { scroll-margin-top: var(--azura-header-clearance); }
+main [id] { scroll-margin-top: var(--azura-header-clearance); }
+header .menu-popup { overscroll-behavior: contain; }
+.azura-revealed { animation: azura-reveal .38s var(--azura-ease) both; }
+@keyframes azura-reveal {
+  from { opacity: .72; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+#progressFill, #progressFillDesktop {
+  --azura-milestones: 0;
+  transform-origin: top left;
+  transition: transform .36s var(--azura-ease);
+}
+#progressFill { height: 100% !important; transform: scaleY(var(--azura-milestones)); }
+#progressFillDesktop { width: 100% !important; transform: scaleX(var(--azura-milestones)); }
+main a:focus-visible, main button:focus-visible, main summary:focus-visible {
+  outline: 2px solid #d1a30a;
+  outline-offset: 3px;
+}
+@media (hover:hover) and (pointer:fine) {
+  .azura-invest-btn, .azura-invest-conv-btn {
+    transition: translate .18s var(--azura-ease), background-color .18s var(--azura-ease);
+  }
+  .azura-invest-btn:hover, .azura-invest-conv-btn:hover { translate: 0 -2px; }
+}
+@media (max-width: 767px) {
+  :root { --azura-header-clearance: 76px; }
+  html body:has(.azura-invest-conv-sticky) { padding-bottom:0 !important; }
+  html body .azura-invest-conv-sticky {
+    left:12px;
+    right:12px;
+    bottom:calc(10px + env(safe-area-inset-bottom));
+    max-width: 520px;
+    margin-inline:auto;
+    padding:6px;
+    border:1px solid rgba(255,255,255,.16);
+    border-radius:24px;
+    visibility:hidden;
+    transform:translateY(135%);
+    transition: transform .28s var(--azura-ease), opacity .2s ease, visibility .28s;
+    opacity:0;
+  }
+  html body .azura-invest-conv-sticky.is-on { transform:none; visibility:visible; opacity:1; }
+  html.azura-menu-open body .azura-invest-conv-sticky,
+  html.azura-footer-in-view body .azura-invest-conv-sticky { visibility:hidden; opacity:0; pointer-events:none; }
+  html body .azura-invest-conv-sticky a { min-width:0; text-align:center; font-size:14px; }
+  .azura-enquiry-band { padding:24px 16px; background:#f5efe6; }
+  .azura-enquiry-band .azura-invest-enquiry {
+    margin:0 auto;
+    max-width:500px;
+    text-align:center;
+    box-shadow:0 7px 22px rgba(44,44,44,.12);
+  }
+  html body .elementor-element.elementor-element-cf6720d:has(>.e-con-inner .azura-enquiry-slot) {
+    min-height:clamp(405px, calc(66svh + 56px), 665px)!important;
+    padding:76px 16px 22px!important;
+    justify-content:center!important;
+  }
+  html body .elementor-element.elementor-element-cf6720d:has(.azura-enquiry-slot) > .e-con-inner {
+    align-items:center;
+    gap:14px;
+    padding:0;
+  }
+  html body .elementor-element-cf6720d:has(.azura-enquiry-slot) .elementor-element-fbc38cf {
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    align-self:center!important;
+    gap:12px!important;
+    padding:0 4px!important;
+    margin:0!important;
+    text-align:center!important;
+  }
+  html body .elementor-element-cf6720d:has(.azura-enquiry-slot) h1 {
+    font-size:clamp(32px,8.7vw,48px)!important;
+    text-align:center!important;
+    line-height:1.06!important;
+    margin-inline:auto;
+  }
+  html body .elementor-element-cf6720d:has(.azura-enquiry-slot) .elementor-element-ca759e1 {
+    text-align:center!important;
+    margin-inline:auto;
+    max-width:32ch;
+  }
+  html body .elementor-element-cf6720d:has(.azura-enquiry-slot) .elementor-element-3c03ceb {
+    padding:0!important;
+    width:100%!important;
+    justify-content:center!important;
+    align-items:center!important;
+    text-align:center!important;
+  }
+  html body .elementor-element-cf6720d:has(.azura-enquiry-slot) .elementor-element-e0ae99d {
+    justify-content:center!important;
+    margin-inline:auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior:auto!important; }
+  .azura-revealed { animation:none; }
+  .azura-invest-btn, .azura-invest-conv-btn, .azura-invest-conv-sticky,
+  #progressFill, #progressFillDesktop { transition:none!important; }
+}
+
+/* Keep the lead form's reserved space while the remote document initializes and resizes. */
+.azura-invest-enquiry { min-block-size: 536px; }
+.azura-invest-enquiry iframe { min-block-size: 460px; }
+@media (max-width: 767px) {
+  .azura-enquiry-band .azura-invest-enquiry { min-block-size: 548px; }
+}
+@media (min-width:768px) {
+  html body .elementor-element.elementor-element-cf6720d:has(.azura-invest-enquiry) {
+    min-height:calc(66svh + 58px)!important;
+    padding-top:86px!important;
+    padding-bottom:24px!important;
+  }
+}
+
+/* Keep the payment action in its own row. The footer uses one shared booking CTA. */
+main .azura-invest-conv-cta {
+  position:relative;
+  clear:both;
+  margin:24px 0 36px;
+  border-radius:18px;
+}
+footer #book {
+  display:block!important;
+  position:relative;
+  isolation:isolate;
+  min-height:0!important;
+  padding:clamp(68px,9vw,126px) 20px!important;
+  background:linear-gradient(90deg,rgba(14,19,16,.79),rgba(14,19,16,.56)),url('/assets/images/early-bird-bali-villa-sunset.jpg') center 48% / cover no-repeat!important;
+}
+footer #book::before { display:none!important; }
+.azura-footer-body {
+  width:min(100%, 720px);
+  margin-inline:auto;
+  color:#fffdf7;
+  text-align:center;
+}
+.azura-footer-body h2 {
+  margin:0;
+  color:inherit;
+  font-size:clamp(32px,5vw,66px);
+  font-weight:400;
+  line-height:1.07;
+}
+.azura-footer-body p {
+  color:inherit;
+  margin:15px 0 0;
+}
+.azura-footer-actions {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:26px;
+}
+.azura-footer-actions a {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid transparent;
+  border-radius:999px;
+  min-height:48px;
+  padding:10px 22px;
+  font-size:15px;
+  font-weight:600;
+  text-decoration:none!important;
+}
+.azura-footer-actions .azura-footer-primary { background:#dfb833; color:#201a11!important; }
+.azura-footer-actions .azura-footer-secondary { border-color:#fffdf7; color:#fffdf7!important; }
+.azura-footer-actions a:focus-visible { outline:2px solid #fffdf7; outline-offset:4px; }
+@media (max-width: 480px) {
+  .azura-footer-actions { flex-direction:column; align-items:stretch; margin-inline:auto; max-width:275px; }
+}
