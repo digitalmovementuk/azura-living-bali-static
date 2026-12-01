@@ -28,7 +28,7 @@ const CHECK = process.argv.includes('--check');
 const WA = 'https://wa.me/6282322846087';
 const BOOK = 'https://api.leadconnectorhq.com/widget/bookings/azura-discovery-call';
 const enc = (t) => encodeURIComponent(t);
-const WA_BROCHURE = `${WA}?text=${enc('Hi, could you please share the Azura brochure with me?')}`;
+const BROCHURE_URL = '/wp-content/uploads/2026/12/azura-brochure.pdf';
 const WA_NUMBERS = `${WA}?text=${enc('Hi, please send me the full ROI numbers for an Azura villa.')}`;
 const WA_HELLO = `${WA}?text=${enc('Hi, I have a question about Azura Living Bali.')}`;
 const REPLY = 'Usually replies within a day';
@@ -199,9 +199,16 @@ const CONV_JS = `<script id="azura-invest-conv-js">
     // Sticky phone bar, shown once the hero has scrolled away.
     if(!document.querySelector('.azura-invest-conv-sticky')){
       var bar=document.createElement('div');bar.className='azura-invest-conv-sticky';bar.setAttribute('aria-label','Contact');
-      var brochure=document.getElementById('azura-invest-brochure')?'#azura-invest-brochure':'${WA_BROCHURE}';
-      bar.innerHTML='<a class="azura-invest-conv-btn azura-invest-conv-btn--line" style="box-shadow:inset 0 0 0 1.5px #f5efe6;color:#f5efe6!important" href="${WA_HELLO}" target="_blank" rel="noopener">WhatsApp us</a>'
-        +'<a class="azura-invest-conv-btn azura-invest-conv-btn--gold" href="'+brochure+'"'+(brochure.charAt(0)==='#'?'':' target="_blank" rel="noopener"')+'>Get the brochure</a>';
+      var brochure=document.querySelector('a[download="azura-brochure.pdf"]');
+      bar.innerHTML='<a class="azura-invest-conv-btn azura-invest-conv-btn--line" style="box-shadow:inset 0 0 0 1.5px #f5efe6;color:#f5efe6!important" href="${WA_HELLO}" target="_blank" rel="noopener">WhatsApp us</a>';
+      if(brochure){
+        var download=document.createElement('a');
+        download.className='azura-invest-conv-btn azura-invest-conv-btn--gold';
+        download.href=brochure.href;
+        download.download=brochure.download;
+        download.textContent='Download brochure';
+        bar.appendChild(download);
+      }
       document.body.appendChild(bar);
       var hero=document.querySelector('.elementor-element-cf6720d');
       var set=function(on){bar.classList.toggle('is-on',on);document.documentElement.classList.toggle('az-sticky-on',on);};
@@ -237,7 +244,7 @@ const SAFE = `<div class="azura-invest-conv azura-invest-conv-band azura-invest-
 const AVAILBOX = `<div class="azura-invest-conv azura-invest-conv-band azura-invest-conv-availband" id="azura-invest-avail"><div class="azura-invest-conv-inner">
 <p class="azura-invest-conv-avail">${AVAIL}</p>
 </div></div>${END}`;
-const BROCHURE_HREF = `href="${WA_BROCHURE}" target="_blank" rel="noopener"`;
+const BROCHURE_HREF = `href="${BROCHURE_URL}" download="azura-brochure.pdf"`;
 
 const ROI = `<div class="azura-invest-conv azura-invest-conv-roi" id="azura-invest-roi-numbers">
 <p>Projected 12.1–18.1% p.a.</p>
@@ -263,14 +270,14 @@ function patchHome(html) {
   html = subAll(html, '<span id="villa-price"></span>', '<span id="villa-price">USD 460,000</span>', 'calculator price');
   html = subAll(html, '<span id="ccy-label"></span>', '<span id="ccy-label">USD</span>', 'calculator currency');
 
-  // Items 5 + 6: every brochure button opens WhatsApp with the brochure request (the mini-form was removed 30.11.2026).
+  // Items 5 + 6: every brochure button downloads the current PDF.
   html = html.split('href="#azura-invest-brochure"').join(BROCHURE_HREF);
   html = subAll(html, 'href="#azura-invest-enquiry">\n\t\t\t\t\t\t<span class="elementor-button-content-wrapper">\n\t\t\t\t\t\t\t\t\t<span class="elementor-button-text"><div class="hero-dl-brochure">Ask for the <br /> brochure</div>',
-    BROCHURE_HREF + '>\n\t\t\t\t\t\t<span class="elementor-button-content-wrapper">\n\t\t\t\t\t\t\t\t\t<span class="elementor-button-text"><div class="hero-dl-brochure">Get the brochure <br /> on WhatsApp</div>', 'hero brochure button');
+    BROCHURE_HREF + '>\n\t\t\t\t\t\t<span class="elementor-button-content-wrapper">\n\t\t\t\t\t\t\t\t\t<span class="elementor-button-text"><div class="hero-dl-brochure">Download brochure</div>', 'hero brochure button');
   html = subAll(html, 'href="#azura-invest-enquiry">\n\t\t\t\t\t\t<span class="elementor-button-content-wrapper">\n\t\t\t\t\t\t\t\t\t<span class="elementor-button-text"><div class="hero-dl-brochure">Ask for the brochure</div>',
-    BROCHURE_HREF + '>\n\t\t\t\t\t\t<span class="elementor-button-content-wrapper">\n\t\t\t\t\t\t\t\t\t<span class="elementor-button-text"><div class="hero-dl-brochure">Get the brochure on WhatsApp</div>', 'hero brochure button 2');
+    BROCHURE_HREF + '>\n\t\t\t\t\t\t<span class="elementor-button-content-wrapper">\n\t\t\t\t\t\t\t\t\t<span class="elementor-button-text"><div class="hero-dl-brochure">Download brochure</div>', 'hero brochure button 2');
   html = subAll(html, 'href="#azura-invest-enquiry">\n\t\t\t\t\t\t<span class="elementor-button-content-wrapper">\n\t\t\t\t\t\t\t\t\t<span class="elementor-button-text">Ask for the brochure</span>',
-    BROCHURE_HREF + '>\n\t\t\t\t\t\t<span class="elementor-button-content-wrapper">\n\t\t\t\t\t\t\t\t\t<span class="elementor-button-text">Get the brochure on WhatsApp</span>', 'body brochure buttons');
+    BROCHURE_HREF + '>\n\t\t\t\t\t\t<span class="elementor-button-content-wrapper">\n\t\t\t\t\t\t\t\t\t<span class="elementor-button-text">Download brochure</span>', 'body brochure buttons');
 
   // Item 8: proof strip under the hero.
   html = insertAfter(html, 'cf6720d', 'role="note"><span>From USD 460,000', PROOF, 'proof strip');

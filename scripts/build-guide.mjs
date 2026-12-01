@@ -53,10 +53,7 @@ function slug(text) {
 // The site's own booking widget, already linked from the home page.
 const BOOKING_URL = 'https://api.leadconnectorhq.com/widget/bookings/azura-discovery-call';
 
-// The site's own brochure link. Same URL as the home page's three "Download
-// Brochure" buttons — see the note in seo-patch.mjs for why this is not a form.
-const BROCHURE_URL =
-  'https://wa.me/6282322846087?text=Hi%2C%20could%20you%20please%20share%20the%20Azura%20brochure%20with%20me%3F';
+const BROCHURE_URL = '/wp-content/uploads/2026/12/azura-brochure.pdf';
 
 /** Slice from `startNeedle` up to and including `endNeedle`. */
 function slice(html, startNeedle, endNeedle, label) {
@@ -220,7 +217,7 @@ ${COPY.sections.map((sec) => `        <li><a href="#${slug(sec.h2)}">${sec.h2}</
     </nav>`;
 
 const ACTIONS = `<div class="${MARK}-actions">
-      <a class="${MARK}-btn ${MARK}-btn-primary" href="${BROCHURE_URL}" target="_blank" rel="noopener">Get the brochure on WhatsApp</a>
+      <a class="${MARK}-btn ${MARK}-btn-primary" href="${BROCHURE_URL}" download="azura-brochure.pdf">Download brochure</a>
       <a class="${MARK}-btn ${MARK}-btn-secondary" href="${BOOKING_URL}" target="_blank" rel="noopener">Book Discovery Call</a>
     </div>`;
 

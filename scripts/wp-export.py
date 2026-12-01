@@ -28,6 +28,7 @@ RETIRED_COPY = re.compile(
     r'|\$(?:69,000|391,000)\b',
     re.I,
 )
+BROCHURE_PATH = re.compile(r'\bhref=["\'](/wp-content/uploads/\d{4}/\d{2}/azura-brochure(?:-\d+)?\.pdf)["\']')
 
 args = sys.argv[1:]
 def opt(name, default):
@@ -204,6 +205,7 @@ for p in PAGES:
 
 # 6. gates
 errors = []
+brochure_paths = set()
 home = open(os.path.join(OUT, 'index.html'), encoding='utf-8').read()
 pub = open(os.path.join(ROOT, 'public', 'index.html'), encoding='utf-8').read()
 q4 = lambda s: len(re.findall(r'Q4 2028|late 2028|fourth quarter of 2028', s))
@@ -221,12 +223,26 @@ for p in PAGES:
         r"""(?:href|content)=['"][^'"]*/early-bird(?:[/#?]|['"])""", t, re.I
     ):
         errors.append(f'{name}: retired offer or furnishing claim found')
+    downloads = {
+        match[1]
+        for anchor in re.finditer(r'<a\b[^>]*\bdownload=["\']azura-brochure\.pdf["\'][^>]*>', t, re.I)
+        if (match := BROCHURE_PATH.search(anchor[0]))
+    }
+    if len(downloads) != 1:
+        errors.append(f'{name}: expected one current brochure download URL')
+    brochure_paths.update(downloads)
     for path in sorted(paths_in(t)):
         if path.startswith('/wp-content/plugins/azura-performance/') and not os.path.isfile(os.path.join(OUT, path.lstrip('/'))):
             errors.append(f'{name}: performance asset missing: {path}')
 for c in ['CNAME', 'robots.txt', 'sitemap.xml', '.nojekyll']:
     if not os.path.exists(os.path.join(OUT, c)): errors.append(f'{c} missing')
 if open(os.path.join(OUT, 'CNAME')).read().strip() != 'azuralivingbali.com': errors.append('CNAME wrong')
+if len(brochure_paths) > 1:
+    errors.append('Published pages use different brochure files')
+for path in brochure_paths:
+    pdf = os.path.join(OUT, path.lstrip('/'))
+    if not os.path.isfile(pdf) or open(pdf, 'rb').read(5) != b'%PDF-':
+        errors.append(f'Brochure missing or invalid: {path}')
 
 print(f'files fetched: {len(done)}, failed: {len(failed)}')
 for f in failed[:20]: print('  fail', f)

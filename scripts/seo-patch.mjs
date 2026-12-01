@@ -64,12 +64,7 @@ const PHONE_DISPLAY = '+62 823-2284-6087';
 const PHONE_URL = `tel:${PHONE_E164}`;
 const WHATSAPP_URL = `https://wa.me/${PHONE_E164.slice(1)}`;
 
-// The site's own brochure link, copied from its three "Download Brochure"
-// buttons. There is an Elementor brochure form in the page source, but it sits
-// inside a popup template that never reaches the DOM, so an anchor to it is a
-// dead link. WhatsApp is the route the client actually built.
-const BROCHURE_URL =
-  `${WHATSAPP_URL}?text=Hi%2C%20could%20you%20please%20share%20the%20Azura%20brochure%20with%20me%3F`;
+const BROCHURE_URL = '/wp-content/uploads/2026/12/azura-brochure.pdf';
 
 // The ROI calculator's Tailwind build, taken off jsdelivr and served from here.
 // Refresh it with:
@@ -1287,7 +1282,7 @@ const OPENER = `<script>
 </script>`;
 
 const ACTIONS = `<div class="${MARK}-actions">
-      <a class="${MARK}-btn ${MARK}-btn-primary" href="${BROCHURE_URL}" target="_blank" rel="noopener">Get the brochure on WhatsApp</a>
+      <a class="${MARK}-btn ${MARK}-btn-primary" href="${BROCHURE_URL}" download="azura-brochure.pdf">Download brochure</a>
       <a class="${MARK}-btn ${MARK}-btn-secondary" href="${BOOKING_URL}" target="_blank" rel="noopener">Book Discovery Call</a>
     </div>`;
 
