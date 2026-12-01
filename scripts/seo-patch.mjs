@@ -49,7 +49,7 @@ function slug(text) {
 }
 
 // The site's own booking widget, already linked from ten places on the page.
-const BOOKING_URL = 'https://api.leadconnectorhq.com/widget/bookings/azura-discovery-call';
+const BOOKING_URL = 'https://calendar.app.google/QbmsJvrpmma7gYuN8';
 
 // The client's one contact number, confirmed by the client on 2026-08-26:
 // +62 823-2284-6087. It is also the number the page's own brochure buttons

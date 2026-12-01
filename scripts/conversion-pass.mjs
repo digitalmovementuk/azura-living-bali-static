@@ -26,7 +26,7 @@ const EARLY = path.join(ROOT, 'public', 'early-bird', 'index.html');
 const CHECK = process.argv.includes('--check');
 
 const WA = 'https://wa.me/6282322846087';
-const BOOK = 'https://api.leadconnectorhq.com/widget/bookings/azura-discovery-call';
+const BOOK = 'https://calendar.app.google/QbmsJvrpmma7gYuN8';
 const enc = (t) => encodeURIComponent(t);
 const BROCHURE_URL = '/wp-content/uploads/2026/12/azura-brochure.pdf';
 const WA_NUMBERS = `${WA}?text=${enc('Hi, please send me the full ROI numbers for an Azura villa.')}`;
@@ -253,7 +253,7 @@ const ROI = `<div class="azura-invest-conv azura-invest-conv-roi" id="azura-inve
 <small>Projections, not guarantees. ${REPLY}.</small>
 </div>${END}`;
 
-const PAYCTA = `<div class="azura-invest-conv azura-invest-conv-cta"><a class="azura-invest-conv-btn azura-invest-conv-btn--dark" href="${BOOK}" target="_blank" rel="noopener">Book a call</a><span class="azura-invest-conv-reply">A 20-minute video call about the payment plan</span></div>${END}`;
+const PAYCTA = `<div class="azura-invest-conv azura-invest-conv-cta"><a class="azura-invest-conv-btn azura-invest-conv-btn--dark" href="${BOOK}" target="_blank" rel="noopener">Book a call</a><span class="azura-invest-conv-reply">A 30-minute video call about the payment plan</span></div>${END}`;
 
 const CAPTION = `<div class="azura-invest-conv"><p class="azura-invest-conv-caption">Ayham Muhrez, founder, civil engineer, 1 min</p></div>${END}`;
 
@@ -292,7 +292,7 @@ function patchHome(html) {
   html = insertAfter(html, '49a1d52', 'id="azura-invest-roi-numbers"', ROI, 'roi numbers');
   html = subAll(html, '<p>Projected 12.1% p.a. (realistic) · 18.1% p.a. (optimistic)</p>', '<p>Projected 12.1–18.1% p.a.</p>', 'roi labels');
   // Item 6: payment -> Book a call.
-  html = insertAfter(html, '8639f82', 'A 20-minute video call about the payment plan', PAYCTA, 'payment cta');
+  html = insertAfter(html, '8639f82', 'A 30-minute video call about the payment plan', PAYCTA, 'payment cta');
   // Item 10: founder video caption.
   html = insertAfter(html, '6203356', 'Ayham Muhrez, founder, civil engineer, 1 min', CAPTION, 'founder caption');
   // Items 6 + 14: footer -> WhatsApp us.

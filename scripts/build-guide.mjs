@@ -51,7 +51,7 @@ function slug(text) {
 }
 
 // The site's own booking widget, already linked from the home page.
-const BOOKING_URL = 'https://api.leadconnectorhq.com/widget/bookings/azura-discovery-call';
+const BOOKING_URL = 'https://calendar.app.google/QbmsJvrpmma7gYuN8';
 
 const BROCHURE_URL = '/wp-content/uploads/2026/12/azura-brochure.pdf';
 

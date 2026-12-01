@@ -13,7 +13,7 @@ const MEASUREMENT_ID = 'G-Q8P7PZWE38';
 const ALEX_SNIPPET = `
 <!-- Google Analytics 4 (Alex / Digital Movement) -->
 <script async data-azura-ga4 src="https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}"></script>
-<script data-azura-ga4>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${MEASUREMENT_ID}');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href||'';var kind=h.indexOf('wa.me/')>-1?'whatsapp':h.indexOf('widget/bookings/')>-1?'booking':h.indexOf('.pdf')>-1?'brochure':null;if(kind)gtag('event','generate_lead',{lead_source:kind,link_url:h,transport_type:'beacon'});},true);document.addEventListener('submit',function(e){gtag('event','generate_lead',{lead_source:'form',form_name:(e.target&&e.target.getAttribute('name'))||'website_form',transport_type:'beacon'});},true);</script>
+<script data-azura-ga4>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${MEASUREMENT_ID}');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href||'';var kind=h.indexOf('wa.me/')>-1?'whatsapp':(h.includes('calendar.app.google/')||h.includes('calendar.google.com/calendar/appointments/schedules/'))?'booking':h.indexOf('.pdf')>-1?'brochure':null;if(kind)gtag('event','generate_lead',{lead_source:kind,link_url:h,transport_type:'beacon'});},true);document.addEventListener('submit',function(e){gtag('event','generate_lead',{lead_source:'form',form_name:(e.target&&e.target.getAttribute('name'))||'website_form',transport_type:'beacon'});},true);</script>
 `;
 
 function clean(html) {
