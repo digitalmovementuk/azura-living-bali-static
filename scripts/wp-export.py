@@ -19,6 +19,7 @@ from html import unescape
 from wp_export_heroes import prepare_heroes
 from wp_export_motion import polish
 from azura_ctas import update as update_ctas
+from azura_footer import update as update_footer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STAGING = 'https://happy-lemonchiffon-kudu-60.hostingersite.com'
@@ -149,6 +150,7 @@ def speed(t, page):
 
 for p, t in html.items():
     t = polish(update_ctas(speed(clean(t), p)))
+    t = update_footer(t, '/' + p)
     dest = os.path.join(OUT, p, 'index.html')
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     open(dest, 'w', encoding='utf-8').write(t)
