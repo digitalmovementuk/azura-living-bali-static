@@ -165,6 +165,8 @@ html body.home.page-id-4371 .elementor-4371 .elementor-element.elementor-element
   .elementor-element.elementor-element-91a1df6,.elementor-element.elementor-element-468b24c{display:none!important}
   html.az-solid-head header[data-rocket-location-hash] .e-con.e-parent,html.az-solid-head header[data-rocket-location-hash] .elementor-sticky--active{background:var(--az-dark)!important;background-image:none!important}
 }
+/* Investment page: solid dark header on every screen size so the white logo and menu button stay readable on the cream top (09.12.2026). */
+html.az-solid-head header[data-rocket-location-hash] .e-con.e-parent,html.az-solid-head header[data-rocket-location-hash] .elementor-sticky--active{background:var(--az-dark)!important;background-image:none!important}
 .elementor-element.elementor-element-06ed216 div{white-space:nowrap}
 body .elementor-element.elementor-element-83f1007.elementor-invisible,body .azura-invest-conv-eb-avail{visibility:visible!important;opacity:1!important}
 .azura-invest-conv-eb-avail{text-align:center;padding:18px 16px}
